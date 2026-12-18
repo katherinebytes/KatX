@@ -232,7 +232,9 @@ function startPortfolio(home, scene, scenes) {
     if (arrival.soft) return
     const { previous, buffer } = arrival
     previous.draw(time)
-    const p = t * t * (3 - 2 * t)
+    // At 30 Hz a smoothstep crosses most of the picture in two frames.
+    // Use a steady sweep there and keep the same 260 ms duration.
+    const p = arrival.lowFrameRate ? t : t * t * (3 - 2 * t)
     const { width, height } = canvas
     for (let y = 0; y < height; y += 4) {
       const edge = (y / 4 * 71) % 11 - 5
@@ -246,7 +248,9 @@ function startPortfolio(home, scene, scenes) {
   function tick(now) {
     // A slow first paint or a stalled tab must not consume the whole sweep.
     if (arrival) {
-      arrival.elapsed += Math.min(40, Math.max(0, now - (arrival.last ?? now)))
+      const delta = Math.min(40, Math.max(0, now - (arrival.last ?? now)))
+      if (arrival.elapsed < 50 && delta > 24) arrival.lowFrameRate = true
+      arrival.elapsed += delta
       arrival.last = now
     }
     if (arrival || !current.fps || now - last >= 1000 / current.fps) {
