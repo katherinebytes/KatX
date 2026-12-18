@@ -256,8 +256,12 @@ html { background: var(--paper); color: var(--ink); }
   html[data-arrival="pixel"] .winter { position: relative; z-index: 2; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-arrival="soft"] .sheet {
+  html[data-arrival="soft"]:has(.previous-page) .sheet {
     animation: soft-arrival 170ms cubic-bezier(.2,.7,.2,1);
   }
+  html[data-arrival="soft"]:not(:has(.previous-page)) .winter canvas {
+    animation: settle 170ms ease-out;
+  }
 }
+@keyframes settle { from { transform: scale(1.015); } }
 @keyframes soft-arrival { from { transform: translateY(4px); } }

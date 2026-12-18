@@ -225,8 +225,10 @@ function startPortfolio(home, scene, scenes) {
     }
     // Crossfade one opaque page over the other. The paper never shows through
     // both layers, and the canvas and text advance on the same visible frames.
-    const blend = Math.min(1, arrival.elapsed / (arrival.soft ? 170 : 180))
-    arrival.layer.style.opacity = 1 - blend * blend * (3 - 2 * blend)
+    if (arrival.layer) {
+      const blend = Math.min(1, arrival.elapsed / (arrival.soft ? 170 : 180))
+      arrival.layer.style.opacity = 1 - blend * blend * (3 - 2 * blend)
+    }
     if (arrival.soft) return
     const { previous, buffer } = arrival
     previous.draw(time)
@@ -255,7 +257,7 @@ function startPortfolio(home, scene, scenes) {
   }
 
   function finish() {
-    arrival?.layer.remove()
+    arrival?.layer?.remove()
     arrival = null
     delete root.dataset.arrival
   }
@@ -268,35 +270,60 @@ function startPortfolio(home, scene, scenes) {
     if (!still.matches) frame = requestAnimationFrame(tick)
   }
 
-  function enter(origin) {
+  function outgoing(origin) {
+    const layer = document.createElement('div')
+    layer.className = 'previous-page'
+    layer.inert = true
+    layer.setAttribute('aria-hidden', 'true')
+    const shadow = layer.attachShadow({ mode: 'closed' })
+    const copy = copies[origin]
+    const style = document.createElement('style')
+    style.textContent = copy.css
+    shadow.innerHTML = copy.html
+    shadow.prepend(style)
+    const buffer = shadow.querySelector('#winter-scene')
+    const previous = scenes[origin](buffer, dark, false)
+    previous.draw((performance.timeOrigin + performance.now()) / 1000)
+    document.body.append(layer)
+    // A project link can be several screens down on a phone. Keep the
+    // outgoing copy at that viewport until the new page has taken over.
+    const offset = origin === home ? fromY : 0
+    if (offset) layer.scrollTop = offset
+    if (offset || window.scrollY) layer.classList.add('scrolled')
+    return { previous, buffer, layer }
+  }
+
+  // Chrome can display the cached destination before pageshow. Never replace
+  // it with the page we just left. Sweep from chunky to fine pixels instead.
+  function restoredScene() {
+    const buffer = canvas.cloneNode(false)
+    const blocks = document.createElement('canvas')
+    blocks.width = canvas.width / 4
+    blocks.height = canvas.height / 4
+    const small = blocks.getContext('2d')
+    const large = buffer.getContext('2d')
+    small.imageSmoothingQuality = 'high'
+    large.imageSmoothingEnabled = false
+    const previous = {
+      draw() {
+        small.drawImage(canvas, 0, 0, blocks.width, blocks.height)
+        large.drawImage(blocks, 0, 0, canvas.width, canvas.height)
+      }
+    }
+    return { previous, buffer }
+  }
+
+  function enter(origin, restored = false) {
     finish()
     pending = null
     if (!still.matches && origin !== here && Object.hasOwn(scenes, origin)) {
       if (document.hidden) {
-        pending = origin
+        pending = { origin, restored }
         return
       }
       const soft = mobile.matches
-      const layer = document.createElement('div')
-      layer.className = 'previous-page'
-      layer.inert = true
-      layer.setAttribute('aria-hidden', 'true')
-      const shadow = layer.attachShadow({ mode: 'closed' })
-      const copy = copies[origin]
-      const style = document.createElement('style')
-      style.textContent = copy.css
-      shadow.innerHTML = copy.html
-      shadow.prepend(style)
-      const buffer = shadow.querySelector('#winter-scene')
-      const previous = scenes[origin](buffer, dark, false)
-      previous.draw((performance.timeOrigin + performance.now()) / 1000)
-      document.body.append(layer)
-      // A project link can be several screens down on a phone. Keep the
-      // outgoing copy at that viewport until the new page has taken over.
-      const offset = origin === home ? fromY : 0
-      if (offset) layer.scrollTop = offset
-      if (offset || window.scrollY) layer.classList.add('scrolled')
-      arrival = { origin, elapsed: 0, ms: soft ? 170 : 260, soft, buffer, previous, layer }
+      const transition = restored ? (soft ? {} : restoredScene()) : outgoing(origin)
+      arrival = { origin, elapsed: 0, ms: soft ? 170 : 260, soft, restored, ...transition }
       root.dataset.arrival = soft ? 'soft' : 'pixel'
     }
     resume()
@@ -306,12 +333,12 @@ function startPortfolio(home, scene, scenes) {
   // after pageshow. Repaint both sides without cancelling a fresh sweep.
   dark.addEventListener('change', () => {
     current.repaint()
-    arrival?.previous?.repaint()
+    arrival?.previous?.repaint?.()
     resume()
   })
   mobile.addEventListener('change', () => {
     const mode = mobile.matches ? 'soft' : 'pixel'
-    if (arrival && root.dataset.arrival !== mode) enter(arrival.origin)
+    if (arrival && root.dataset.arrival !== mode) enter(arrival.origin, arrival.restored)
   })
   still.addEventListener('change', () => {
     if (still.matches) {
@@ -322,15 +349,15 @@ function startPortfolio(home, scene, scenes) {
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && arrival) {
-      pending = arrival.origin
+      pending = { origin: arrival.origin, restored: arrival.restored }
       finish()
     }
-    if (!document.hidden && pending) enter(pending)
+    if (!document.hidden && pending) enter(pending.origin, pending.restored)
     else resume()
   })
   window.addEventListener('pagehide', () => { pending = null; cancelAnimationFrame(frame); finish() })
   window.addEventListener('pageshow', event => {
-    if (event.persisted) enter(departedTo || source)
+    if (event.persisted) enter(departedTo || source, true)
   })
 
   const navigation = performance.getEntriesByType('navigation')[0]
