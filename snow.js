@@ -9,14 +9,14 @@ function startPortfolio(home, scene, scenes) {
   const view = canvas.getContext('2d')
   const here = location.origin
   const current = scene(canvas, dark, true)
-  let frame, last = -Infinity, arrival, departedTo
+  let frame, last = -Infinity, arrival, departedTo, pending
 
   // A shared clock keeps the car and snow moving across document boundaries.
   function draw(now) {
     const time = still.matches ? 0 : (performance.timeOrigin + now) / 1000
     current.draw(time)
     if (!arrival) return
-    const t = Math.max(0, (now - (arrival.start ?? now)) / arrival.ms)
+    const t = arrival.elapsed / arrival.ms
     if (t >= 1) {
       finish()
       return
@@ -36,8 +36,11 @@ function startPortfolio(home, scene, scenes) {
   }
 
   function tick(now) {
-    // Font loading can hold the first frame. Start the sweep when it can be seen.
-    if (arrival) arrival.start ??= now
+    // A slow first paint or a stalled tab must not consume the whole sweep.
+    if (arrival) {
+      arrival.elapsed += Math.min(40, Math.max(0, now - (arrival.last ?? now)))
+      arrival.last = now
+    }
     if (arrival || !current.fps || now - last >= 1000 / current.fps) {
       draw(now)
       last = now
@@ -60,34 +63,70 @@ function startPortfolio(home, scene, scenes) {
 
   function enter(origin) {
     finish()
-    if (!document.hidden && !still.matches && origin !== here && Object.hasOwn(scenes, origin)) {
+    pending = null
+    if (!still.matches && origin !== here && Object.hasOwn(scenes, origin)) {
+      if (document.hidden) {
+        pending = origin
+        return
+      }
       if (mobile.matches) {
-        arrival = { ms: 170 }
+        arrival = { origin, elapsed: 0, ms: 170 }
         root.dataset.arrival = 'soft'
       } else {
         const buffer = canvas.cloneNode(false)
         const previous = scenes[origin](buffer, dark, false)
-        arrival = { ms: 260, buffer, previous }
+        arrival = { origin, elapsed: 0, ms: 260, buffer, previous }
         root.dataset.arrival = 'pixel'
       }
     }
     resume()
   }
 
-  dark.addEventListener('change', () => { current.repaint(); finish(); resume() })
-  for (const media of [mobile, still]) media.addEventListener('change', () => { finish(); resume() })
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) finish()
+  // Restoring a page from the back/forward cache can send media events just
+  // after pageshow. Repaint both sides without cancelling a fresh sweep.
+  dark.addEventListener('change', () => {
+    current.repaint()
+    arrival?.previous?.repaint()
     resume()
   })
-  window.addEventListener('pagehide', () => { cancelAnimationFrame(frame); finish() })
+  mobile.addEventListener('change', () => {
+    const mode = mobile.matches ? 'soft' : 'pixel'
+    if (arrival && root.dataset.arrival !== mode) enter(arrival.origin)
+  })
+  still.addEventListener('change', () => {
+    if (still.matches) {
+      pending = null
+      finish()
+    }
+    resume()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && arrival) {
+      pending = arrival.origin
+      finish()
+    }
+    if (!document.hidden && pending) enter(pending)
+    else resume()
+  })
+  window.addEventListener('pagehide', () => { pending = null; cancelAnimationFrame(frame); finish() })
   window.addEventListener('pageshow', event => {
     if (event.persisted) enter(departedTo || source)
   })
 
   const navigation = performance.getEntriesByType('navigation')[0]
+  // Keep the handoff within this navigation, even with referrers disabled.
+  // Only accept a known scene. Strip the fragment without adding a history entry.
+  const marker = '#k8i-from='
+  const from = Object.keys(scenes).find(origin => location.hash === marker + new URL(origin).hostname)
+  if (from) {
+    try {
+      history.replaceState({ ...history.state, portfolioFrom: from }, '', location.pathname + location.search)
+    } catch { /* History may be unavailable in a sandboxed preview. */ }
+  }
   const referrer = document.referrer && new URL(document.referrer).origin
-  const source = navigation?.type === 'back_forward' ? history.state?.portfolioTo || referrer : referrer
+  const source = navigation?.type === 'back_forward'
+    ? history.state?.portfolioTo || history.state?.portfolioFrom || from || referrer
+    : from || referrer
   enter(navigation?.type === 'reload' ? null : source)
 
   function destination(anchor) {
@@ -99,7 +138,13 @@ function startPortfolio(home, scene, scenes) {
   // Never delay navigation or override browser link handling.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    departedTo = destination(event.target.closest('a[href]'))
+    const anchor = event.target.closest('a[href]')
+    departedTo = destination(anchor)
+    if (departedTo) {
+      const href = anchor.getAttribute('href')
+      anchor.hash = marker + location.hostname
+      setTimeout(() => anchor.setAttribute('href', href), 0)
+    }
     if (departedTo || history.state?.portfolioTo) {
       try {
         history.replaceState({ ...history.state, portfolioTo: departedTo }, '')
