@@ -274,6 +274,204 @@ html { background: var(--paper); color: var(--ink); }
 @keyframes scene-arrives { from { opacity: .55; } }
 </style>
   <script>function mountPortfolio() {
+const marker = "#k8i-from="
+const rules = {"https://k8i.xyz":"{\"prefetch\":[{\"urls\":[\"https://k8i.xyz/#k8i-from=katx.k8i.xyz\"],\"eagerness\":\"immediate\"}]}"}
+const allowLinkPrefetch = true
+// The build supplies one rule per connected site. Never speculate on arbitrary
+// links, downloads or app endpoints. All pointer samples stay in this document.
+function warmLinks(destination) {
+  const links = [...document.links].filter(destination)
+  // WebKit can recognise the rule format but reject all cross-origin
+  // prefetches. Use connection hints alone without resource prefetch support.
+  const canPrefetch = document.createElement('link').relList.supports('prefetch')
+  const native = canPrefetch && HTMLScriptElement.supports?.('speculationrules')
+  const coarse = matchMedia('(pointer: coarse)')
+  const connected = new Map(), fetched = new Map()
+  let timer, candidate, since, samples = [], lastConnect = -Infinity
+  let scrollY = window.scrollY, scrollTime = 0, scrollSpeed = 0, scrollWarmed = false
+
+  function allowed() {
+    const network = navigator.connection
+    return !document.hidden && navigator.onLine && !network?.saveData &&
+      !/(^|-)2g$/.test(network?.effectiveType)
+  }
+
+  function connect(link, explicit = false) {
+    const origin = destination(link)
+    if (!origin || !allowed() || connected.has(origin)) return
+    // Crossing several rows in one motion should not open a socket to each host.
+    const now = performance.now()
+    if (!explicit && now - lastConnect < 350) return
+    lastConnect = now
+    const node = document.createElement('link')
+    node.rel = 'preconnect'
+    node.href = origin + '/'
+    document.head.append(node)
+    connected.set(origin, node)
+  }
+
+  function prefetch(link) {
+    const origin = destination(link)
+    if (!origin || !allowed() || !canPrefetch || (!native && !allowLinkPrefetch)) return
+    // Limit guesses while someone scans the list. A sustained change of mind
+    // can replace a stale prediction without fetching the entire portfolio.
+    const now = performance.now()
+    const existing = fetched.get(origin)
+    if (existing) {
+      if (now - existing.time < 30000) return
+      existing.node.remove()
+      fetched.delete(origin)
+    }
+    const oldest = fetched.keys().next().value
+    if (fetched.size >= 2) {
+      if (now - fetched.get(oldest).time < 10000) return
+      fetched.get(oldest).node.remove()
+      fetched.delete(oldest)
+    }
+    let node
+    if (native) {
+      node = document.createElement('script')
+      node.type = 'speculationrules'
+      node.textContent = rules[origin]
+    } else {
+      node = document.createElement('link')
+      node.rel = 'prefetch'
+      node.href = origin + '/'
+      node.fetchPriority = 'low'
+    }
+    document.head.append(node)
+    fetched.set(origin, { node, time: now })
+  }
+
+  function reset() {
+    clearTimeout(timer)
+    samples = []
+    candidate = null
+  }
+
+  function dwell(link, delay) {
+    clearTimeout(timer)
+    connect(link)
+    if (allowed()) timer = setTimeout(() => prefetch(link), delay)
+  }
+
+  // Fit velocity in CSS pixels/ms over the last 85ms. Use time instead of a
+  // fixed event count so fast mice and trackpads share the same lookahead.
+  function aim(event) {
+    if (event.pointerType !== 'mouse' || event.buttons || !allowed()) return
+    const { clientX:x, clientY:y } = event
+    const t = performance.now()
+    const last = samples.at(-1)
+    if (last && t - last.t < 6) return
+    if (last && t - last.t > 85) {
+      samples = []
+      candidate = null
+    }
+    samples = samples.filter(p => t - p.t <= 85)
+    samples.push({x,y,t})
+    if (samples.length < 2) return
+
+    const mean = samples.reduce((sum,p) => sum + p.t, 0) / samples.length
+    let xx = 0, yy = 0, tt = 0
+    for (const p of samples) {
+      const dt = p.t - mean
+      xx += (p.x - x) * dt
+      yy += (p.y - y) * dt
+      tt += dt * dt
+    }
+    const vx = xx / tt, vy = yy / tt, speed = Math.hypot(vx,vy)
+    if (speed <= .12) { candidate = null; return }
+    let target, bounds, distance
+    for (const link of links) {
+      const r = link.getBoundingClientRect()
+      const dx = (r.left + r.right) / 2 - x, dy = (r.top + r.bottom) / 2 - y
+      const d = Math.hypot(dx,dy)
+      if (d >= 250) continue
+      const eta = (dx * vx + dy * vy) / (speed * speed)
+      if (eta <= 0 || eta >= 160 || Math.abs(dx - eta * vx) >= r.width / 2 ||
+          Math.abs(dy - eta * vy) >= r.height / 2) continue
+      if (target) { candidate = null; return }
+      target = link
+      bounds = r
+      distance = d
+    }
+    if (!target) { candidate = null; return }
+    if (distance < 96 + bounds.width / 2) connect(target)
+    if (candidate !== target) {
+      candidate = target
+      since = t
+      return
+    }
+    if (x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) return
+    if (samples.length < 5 || t - since < 28 || distance / speed > 120 || fetched.has(target.origin)) return
+    const mid = samples[Math.floor(samples.length / 2)]
+    const velocity = (a,b) => Math.hypot(b.x - a.x, b.y - a.y) / (b.t - a.t)
+    // Only spend bandwidth when the pointer brakes on its way to one link.
+    if (velocity(mid, samples.at(-1)) <= .85 * velocity(samples[0], mid)) {
+      connect(target)
+      prefetch(target)
+    }
+  }
+
+  document.addEventListener('pointermove', aim, { passive:true })
+  document.addEventListener('pointerdown', () => {
+    reset()
+    scrollWarmed = false
+  }, { capture:true, passive:true })
+  for (const link of links) {
+    link.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' && !event.buttons) dwell(link, 90)
+    })
+    link.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+      connect(link, true)
+      if (event.pointerType !== 'mouse') dwell(link, 40)
+    }, { passive:true })
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) dwell(link, 90) })
+    for (const type of ['pointerleave', 'pointercancel', 'blur']) {
+      link.addEventListener(type, () => clearTimeout(timer))
+    }
+  }
+
+  // A slowing touch scroll can justify one connection, never an HTML fetch.
+  window.addEventListener('scroll', event => {
+    reset()
+    if (!coarse.matches || scrollWarmed || !allowed()) return
+    const dt = event.timeStamp - scrollTime, dy = window.scrollY - scrollY
+    const speed = dy / Math.max(dt, 1)
+    if (dt < 100 && speed * scrollSpeed > 0 && Math.abs(speed) < .8 * Math.abs(scrollSpeed)) {
+      const center = innerHeight / 2
+      let nearest, limit = Math.min(96, center / 3)
+      for (const link of links) {
+        const r = link.getBoundingClientRect()
+        const gap = (r.top + r.bottom) / 2 - center
+        if (gap * dy > 0 && Math.abs(gap) < limit) {
+          nearest = link
+          limit = Math.abs(gap)
+        }
+      }
+      if (nearest) { connect(nearest); scrollWarmed = true }
+    }
+    scrollY = window.scrollY
+    scrollTime = event.timeStamp
+    scrollSpeed = speed
+  }, { passive:true })
+
+  window.addEventListener('blur', reset)
+  window.addEventListener('pagehide', reset)
+  document.addEventListener('visibilitychange', reset)
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    for (const {node} of fetched.values()) node.remove()
+    for (const node of connected.values()) node.remove()
+    fetched.clear()
+    connected.clear()
+    lastConnect = -Infinity
+    scrollWarmed = false
+    scrollSpeed = 0
+  })
+}
+
 // The build supplies just the connected scenes, keyed by their HTTPS origins.
 function startPortfolio(home, scene, scenes) {
   const root = document.documentElement
@@ -391,7 +589,6 @@ function startPortfolio(home, scene, scenes) {
   const navigation = performance.getEntriesByType('navigation')[0]
   // Keep the handoff within this navigation, even with referrers disabled.
   // Only accept a known scene. Strip the fragment without adding a history entry.
-  const marker = '#k8i-from='
   const from = Object.keys(scenes).find(origin => location.hash === marker + new URL(origin).hostname)
   if (from) {
     try {
@@ -427,63 +624,7 @@ function startPortfolio(home, scene, scenes) {
     }
   })
 
-  function warmLinks() {
-    const links = [...document.links].filter(destination)
-    const warmed = new Set(), prefetched = new Set()
-    let lastX, lastY, hoverTimer
-    function hint(origin, rel) {
-      const network = navigator.connection
-      if (!origin || document.hidden || !navigator.onLine || network?.saveData ||
-          /(^|-)2g$/.test(network?.effectiveType)) return
-      const sent = rel === 'preconnect' ? warmed : prefetched
-      if (sent.has(origin)) return
-      sent.add(origin)
-      const link = document.createElement('link')
-      link.rel = rel
-      link.href = origin + '/'
-      if (rel === 'prefetch') link.fetchPriority = 'low'
-      document.head.append(link)
-    }
-
-    // Only the nearest approaching project gets a connection. Reading across a
-    // row shouldn't fetch every site the cursor passes.
-    document.addEventListener('pointermove', ({ clientX: x, clientY: y, pointerType }) => {
-      if (pointerType !== 'mouse') return
-      let nearest, limit = 96
-      for (const link of links) {
-        const rect = link.getBoundingClientRect()
-        const distance = (px, py) => Math.hypot(
-          Math.max(rect.left - px, 0, px - rect.right),
-          Math.max(rect.top - py, 0, py - rect.bottom))
-        const d = distance(x, y)
-        if (d < limit && d < distance(lastX, lastY)) {
-          nearest = link
-          limit = d
-        }
-      }
-      lastX = x
-      lastY = y
-      if (nearest) hint(nearest.origin, 'preconnect')
-    }, { passive: true })
-
-    for (const link of links) {
-      const connect = () => hint(link.origin, 'preconnect')
-      const intent = () => {
-        connect()
-        // The home document is normally already cached on the return trip.
-        if (here !== home) return
-        clearTimeout(hoverTimer)
-        hoverTimer = setTimeout(() => hint(link.origin, 'prefetch'), 90)
-      }
-      link.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') intent() })
-      link.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
-      link.addEventListener('focus', intent)
-      link.addEventListener('blur', () => clearTimeout(hoverTimer))
-      link.addEventListener('pointerdown', connect, { passive: true })
-    }
-    window.addEventListener('pagehide', () => clearTimeout(hoverTimer))
-  }
-  document.addEventListener('DOMContentLoaded', warmLinks, { once: true })
+  document.addEventListener('DOMContentLoaded', () => warmLinks(destination), { once: true })
 }
 
 startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
