@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "KatX",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "description": "Manage tabs by domain, Veil word protection, Still wallpapers, and tab URL export.",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -16,7 +16,7 @@
     "newtab": "newtab.html"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com/repos/katherinebytes/KatX/releases/latest"
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAofwxZmfV89FmoeYRhjzT+0ie4qGz7MtgFjP0+1JpZ7ga8RFGmkXBJO29UnDmmF1UBpiC08+iVyar3+f1cZ4+YP1YM8X9MNZEX3HpseHgD6WWgSqegal1IFXC8V0AXzapM/2QU0dqSDVU75EVV3xKDfk0IaqoKb9LgovOz4Xjlmqt0GF6avkNEqHI7B2v9GlntZKXiDGykkV6ytvrbGcILj8mVeJ5ty4uieUH4FS90PheSRSzcSlfPytQ6zYlSmasd67oOWLnOhK/oQlfcK53Wjoo+7BxN4TNpMoJO7n68xCmMuxzDnLR1DyOdbQwvh8FAxBUWEXZseOrciGIHt51hwIDAQAB",
   "incognito": "spanning",

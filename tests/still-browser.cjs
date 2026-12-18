@@ -19,6 +19,13 @@ function report(message){reports.push(message);console.log('PASS',message);}
 function fixture(name,top,bottom){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><circle cx="1360" cy="270" r="90" fill="#eadbb6" opacity=".85"/><path d="M0 680L350 360L680 740L1060 320L1460 760L1920 500V1080H0Z" fill="#293e44"/><path d="M0 850L500 590L1020 890L1570 640L1920 820V1080H0Z" fill="#182f34"/><path d="M0 980L760 760L1220 1080H0Z" fill="#10242a"/></svg>`;return {name,mimeType:'image/svg+xml',buffer:Buffer.from(svg)};}
 (async()=>{
  try{
+  // Playwright's default download interception flattens subfolders and replaces filenames.
+  const downloadsDir = path.join(profile,'downloads');
+  fs.mkdirSync(path.join(profile,'Default'));
+  fs.mkdirSync(downloadsDir);
+  fs.writeFileSync(path.join(profile,'Default','Preferences'),JSON.stringify({
+    download: { default_directory: downloadsDir, prompt_for_download: false }
+  }));
   await launch();let page=await newPage();
   assert.equal(await page.locator('#welcome').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
   assert.equal(await page.locator('#panel').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
@@ -37,11 +44,15 @@ function fixture(name,top,bottom){const svg=`<svg xmlns="http://www.w3.org/2000/
   await page.screenshot({path:path.join(artifacts,'controls.png')});
   await page.mouse.move(10,10);await page.waitForTimeout(250);assert.equal(await page.locator('#panel').evaluate(e=>getComputedStyle(e).visibility),'hidden');
   await page.keyboard.press('s');assert.equal(await page.locator('#panel').getAttribute('inert'),null);await page.keyboard.press('Escape');report('Hover reveal, pointer exit and keyboard controls work');
+  const cdp = await context.browser().newBrowserCDPSession();
+  await cdp.send('Browser.setDownloadBehavior', {behavior:'default'});
   await page.keyboard.press('s');await page.locator('#downloadWallpapers').click();
   await page.waitForFunction(()=>document.getElementById('notice').textContent.startsWith('Downloaded 3 wallpapers to '));
   const downloads=await page.evaluate(()=>chrome.downloads.search({}));
   const wallpaperDownloads=downloads.filter(item=>item.filename.includes('KatXWallpapers-'));
   assert.equal(wallpaperDownloads.length,3);
+  assert(wallpaperDownloads.every(item => path.dirname(path.dirname(item.filename)) === downloadsDir));
+  await cdp.send('Browser.setDownloadBehavior', {behavior:'allowAndName',downloadPath:downloadsDir,eventsEnabled:true});
   assert.equal(new Set(wallpaperDownloads.map(item=>path.dirname(item.filename))).size,1);
   for(const item of wallpaperDownloads){const original=files.find(file=>file.name===path.basename(item.filename));assert(original);assert.deepEqual(fs.readFileSync(item.filename),original.buffer);}
   await page.keyboard.press('Escape');report('Wallpaper download saves every original unchanged in one dated folder');

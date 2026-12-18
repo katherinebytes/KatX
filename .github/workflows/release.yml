@@ -1,0 +1,63 @@
+name: KatX
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: katx-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run package && unzip -tq KatX.zip
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Publish changes to the extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then echo "A newer push is queued"; exit 0; fi
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [[ -n "$latest" ]] && git diff --quiet "$latest" HEAD -- extension scripts/package.py; then
+            echo "Extension already published in $latest"
+            exit 0
+          fi
+          version=$(node scripts/release-version.js "$latest")
+          npm run package
+          unzip -tq KatX.zip
+          sha256sum KatX.zip > KatX.zip.sha256
+          gh release create "v$version" KatX.zip KatX.zip.sha256 --target "$GITHUB_SHA" \
+            --title "KatX $version" --latest --notes "Unzip KatX.zip into your KatX folder and reload it in chrome://extensions. [Install guide](https://katx.k8i.xyz/)"

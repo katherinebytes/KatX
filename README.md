@@ -2,6 +2,8 @@
 
 KatX combines Veil word protection, Still wallpapers, and Open Pages to Text in one Chrome extension. It runs locally without an account or analytics service. The tab manager uses Chrome’s cached favicons and icons embedded in tabs.
 
+[Download KatX.zip](https://github.com/katherinebytes/KatX/releases/latest/download/KatX.zip) · [Website](https://katx.k8i.xyz/) · [All releases](https://github.com/katherinebytes/KatX/releases)
+
 ## Install and open
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
@@ -9,6 +11,12 @@ KatX combines Veil word protection, Still wallpapers, and Open Pages to Text in 
 3. Pin KatX from Chrome’s Extensions menu. Refresh open websites once to start Veil on those pages.
 
 Click the KatX toolbar icon to open its tab manager. Tabs are grouped by exact hostname across windows. Click a domain to switch to a matching tab, or click × to close that domain’s tabs. Groups default to most tabs first; search and the list order selector help find groups, and **Sort browser tabs by domain** reorders tabs within each window. **CDG** closes discarded generic tabs, **CG** closes generic tabs, and **CD** closes discarded tabs. Generic tabs are X Home, YouTube home, Google home and New Tab pages. The buttons operate across windows in the same browsing mode, regardless of the search filter. **Download tab URLs** is available at the top. Select **Veil** or **Wallpapers** to reach the other tools. Chrome can dismiss the toolbar popup when closing the active tab changes browser focus. Open a new tab to see Still. Move the pointer to the bottom-right corner or press **S** with the page focused to open the drawer. Press **Escape** to close it. Chrome’s `chrome://extensions/shortcuts` page lets you assign a shortcut to **Download open tab URLs**.
+
+## Updates
+
+Open **Tabs → Check for updates**. This sends a request to GitHub for the latest public release. It runs only when clicked. Your tabs, hidden words and wallpapers stay on your machine.
+
+Extract the new ZIP over the folder you loaded, then click **Reload** for KatX at `chrome://extensions`. Keep the same folder and Chrome profile. Removing KatX deletes its local storage. Chrome won’t automatically replace an unpacked extension.
 
 ## Bring over your existing data
 
@@ -33,9 +41,12 @@ Once the KatX list and wallpapers are visible, you can disable the separate Veil
 
 ## Development
 
-Chrome 120 or later. The runtime files are ready to load as-is. Material Web and Roboto are bundled locally with their licenses under `extension/vendor`.
+Chrome 120 or later. Run `npm ci` and `npx playwright install chromium` for the tests. The runtime files are ready to load as-is. Material Web and Roboto are bundled locally with their licenses under `extension/vendor`.
 
 - `npm test` runs the matcher and tab export checks.
 - `npm run test:browser` runs the ported Veil and Still suites and installed-extension integration tests. Install Playwright and Chromium for these tests, or set `PLAYWRIGHT_MODULE` and `CHROME_EXECUTABLE` to existing installations. Tests use disposable browser profiles and write screenshots to `tests/artifacts`.
 - To include the legacy checks in the browser suite, set `LEGACY_STILL_DIR` to the original Still directory containing `manifest.json` and `LEGACY_OPEN_PAGES_JS` to the original Open Pages `background.js`. These tests compare KatX against the original implementations.
 - `npm run package` produces `KatX.zip` with the manifest at its root.
+
+
+Push extension changes to `main` to run the tests and publish a ZIP with its SHA-256 checksum. The first release uses the version in `package.json` and `extension/manifest.json`. Further builds of that version increment a fourth number in the ZIP. Bump both files together to start a new version. Website files come from k8i.xyz on the separate `gh-pages` branch.

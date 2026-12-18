@@ -131,7 +131,9 @@ main { min-block-size: 0; overflow-y: auto; padding: 0 16px 12px; }
   font-size: 13px;
 }
 #tab-search::placeholder { color: var(--muted); }
-.tab-actions { display: flex; justify-content: flex-end; }
+.tab-actions { display: flex; justify-content: space-between; }
+#update-status:not(:empty) { margin: 0 4px 8px; }
+#update-status a { color: inherit; font-weight: 500; }
 .tab-actions button:disabled { opacity: .5; cursor: default; }
 .sort-browser {
   display: block;

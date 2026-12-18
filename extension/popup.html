@@ -12,6 +12,7 @@
   <script defer src="veil/popup.js"></script>
   <script type="module" src="actions.js"></script>
   <script type="module" src="tabs.js"></script>
+  <script type="module" src="updates.js"></script>
 </head>
 <body>
   <header class="toolbar">
@@ -55,8 +56,10 @@
         </label>
       </div>
       <div class="tab-actions">
+        <button type="button" class="sort-browser" id="check-updates">Check for updates</button>
         <button type="button" class="sort-browser" id="sort-browser-tabs">Sort browser tabs by domain</button>
       </div>
+      <p class="tool-status" id="update-status" role="status"></p>
       <div id="domain-list" aria-label="Open tabs by domain"></div>
       <p id="tabs-empty" class="empty-state" hidden>No matching tabs</p>
       <p id="tabs-status" class="tool-status" role="status"></p>
