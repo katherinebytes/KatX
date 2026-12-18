@@ -1,0 +1,11 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+require('../extension/veil/matcher.js');
+const { normalize, compile } = globalThis.VeilMatcher;
+const match = (words, text) => [...text.matchAll(compile(words))].map(item => item[0]);
+test('deduplicates and normalizes words', () => assert.deepEqual(normalize([' cat ', 'CAT', '', 'two   words', null]), ['CAT', 'two words']));
+test('matches whole words, Unicode boundaries, and case', () => assert.deepEqual(match(['cat', 'café'], 'Cat cats bobcat cat_ café cafés CAFÉ'), ['Cat', 'café', 'CAFÉ']));
+test('treats regular expression characters literally', () => assert.deepEqual(match(['c++', '[secret]', 'a.b'], 'c++ [secret] a.b axb'), ['c++', '[secret]', 'a.b']));
+test('prefers longest nonoverlapping phrases', () => assert.deepEqual(match(['big', 'big secret', 'secret'], 'big secret secret'), ['big secret', 'secret']));
+test('phrases tolerate line breaks and repeated whitespace', () => assert.deepEqual(match(['big secret'], 'big\n  secret'), ['big\n  secret']));
+test('empty blocklist has no matcher', () => assert.equal(compile([]), null));

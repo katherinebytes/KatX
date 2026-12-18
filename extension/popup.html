@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KatX</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="theme.css">
+  <script src="popup-context.js"></script>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="veil/matcher.js"></script>
+  <script defer src="veil/popup.js"></script>
+  <script type="module" src="actions.js"></script>
+  <script type="module" src="tabs.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="katx-brand"><img class="katx-mark" src="icons/icon-48.png" alt="" width="20" height="20">KatX</div>
+    <nav class="navigation" aria-label="KatX sections">
+      <button type="button" class="nav-button active" data-view="tabs" aria-current="page">Tabs</button>
+      <button type="button" class="nav-button" data-view="veil">Veil</button>
+      <button type="button" class="nav-button" data-wallpaper-settings>
+        Wallpapers <svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+      </button>
+    </nav>
+    <button class="window-close close-icon" type="button" aria-label="Close KatX" data-close-window>×</button>
+  </header>
+  <main>
+    <section id="tabs-view" aria-labelledby="tabs-title">
+      <div class="tabs-heading">
+        <div><h1 id="tabs-title">Tabs by domain</h1><p id="tabs-summary">Loading tabs…</p></div>
+        <div class="heading-actions">
+        <button type="button" class="tool-button download-button" data-export-tabs>
+          <svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3m-9 4v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"/></svg>
+          Download tab URLs
+        </button>
+        <button type="button" class="tool-button cleanup-button" id="close-discarded-generic" title="Close discarded generic tabs" aria-label="Close discarded generic tabs" disabled>CDG</button>
+        <button type="button" class="tool-button cleanup-button" id="close-generic" title="Close generic tabs" aria-label="Close generic tabs" disabled>CG</button>
+        <button type="button" class="tool-button cleanup-button" id="close-discarded" title="Close discarded tabs" aria-label="Close discarded tabs" disabled>CD</button>
+        </div>
+      </div>
+      <p class="tool-status" data-export-status role="status"></p>
+      <div class="tab-controls">
+        <label class="search-wrap">
+          <span class="sr-only">Search tabs</span>
+          <input id="tab-search" type="search" placeholder="Search tabs" autocomplete="off">
+        </label>
+        <label>
+          <span class="sr-only">Sort domains</span>
+          <select id="tab-sort">
+            <option value="browser">Browser order</option>
+            <option value="alphabetical">A–Z</option>
+            <option value="count" selected>Most tabs</option>
+          </select>
+        </label>
+      </div>
+      <div class="tab-actions">
+        <button type="button" class="sort-browser" id="sort-browser-tabs">Sort browser tabs by domain</button>
+      </div>
+      <div id="domain-list" aria-label="Open tabs by domain"></div>
+      <p id="tabs-empty" class="empty-state" hidden>No matching tabs</p>
+      <p id="tabs-status" class="tool-status" role="status"></p>
+    </section>
+    <section id="veil-view" aria-labelledby="veil-title" hidden>
+
+      <div class="protection">
+        <div>
+          <h1 id="veil-title">Veil</h1>
+          <span id="state-text">Loading word protection…</span>
+        </div>
+        <label class="switch">
+          <input id="enabled" type="checkbox" role="switch" aria-label="Word protection" checked>
+          <span></span>
+        </label>
+      </div>
+      <div class="preview" aria-label="Interactive preview">
+        <span class="preview-label">Try Veil</span>
+        <p>The ending is <button id="preview" class="sample" aria-label="Reveal preview"><span aria-hidden="true">unexpected</span></button>.</p>
+      </div>
+      <div class="section-heading"><h2>Hidden words</h2><span id="count">0</span></div>
+      <form id="add-form">
+        <label class="sr-only" for="word-input">Words or phrases to hide</label>
+        <div class="input-row">
+          <input id="word-input" placeholder="Word or phrase" autocomplete="off" maxlength="2000" aria-describedby="word-help" required>
+          <button class="tool-button" type="submit" aria-label="Add words">Add</button>
+        </div>
+        <p id="word-help" class="helper">Separate with commas. Matches whole words, any case.</p>
+      </form>
+      <div id="word-list" aria-label="Blocked words"></div>
+      <p id="empty" class="helper">Your list is empty</p>
+      <p id="status" class="tool-status" role="status"></p>
+      <details id="transfer" class="disclosure">
+        <summary>Import from Veil</summary>
+        <form id="import-form">
+          <label for="legacy-settings">Settings JSON from the original Veil</label>
+          <textarea id="legacy-settings" rows="3" spellcheck="false" required placeholder='{"words":["example"],"enabled":true}'></textarea>
+          <p id="import-review" class="tool-status" role="status"></p>
+          <div class="tool-actions">
+            <button class="tool-button" type="submit">Review import</button>
+            <button class="tool-button primary" id="confirm-import" type="button" hidden>Merge and apply</button>
+          </div>
+        </form>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "katx",
+  "version": "2.1.6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/veil-matcher.test.cjs tests/open-pages.test.js tests/domains.test.js",
+    "test:browser": "node tests/veil-browser.cjs && node tests/still-browser.cjs && node tests/night-browser.cjs && node tests/katx-browser.cjs",
+    "package": "python3 scripts/package.py"
+  }
+}

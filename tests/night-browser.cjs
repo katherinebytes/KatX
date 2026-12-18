@@ -1,0 +1,25 @@
+const {chromium, executablePath, extensionId}=require('./browser-runtime.cjs');
+const fs=require('node:fs'), os=require('node:os'), path=require('node:path'), assert=require('node:assert/strict');
+const extension=path.resolve(__dirname,'../extension'), profile=fs.mkdtempSync(path.join(os.tmpdir(),'katx-night-'));
+(async()=>{let context;try {
+  context=await chromium.launchPersistentContext(profile,{executablePath,headless:true,args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});
+  const page=await context.newPage();await page.emulateMedia({colorScheme:'light'});
+  await page.goto(`chrome-extension://${extensionId(extension)}/newtab.html`);
+  await page.waitForFunction(()=>document.getElementById('storageStatus').textContent==='Protected extension storage');
+  const files=['red','blue'].map(color=>({name:`${color}.svg`,mimeType:'image/svg+xml',buffer:Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="${color}"/></svg>`)}));
+  await page.locator('#files').setInputFiles(files);await page.waitForFunction(()=>document.querySelectorAll('.tile').length===2 && document.querySelector('.tile.selected'));
+  await page.keyboard.press('s');
+  await page.locator('.tile').nth(1).locator('.night').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.night[aria-pressed="true"]').length===1);
+  const night=await page.locator('.tile').nth(1).getAttribute('data-id');
+  const backup=await page.evaluate(async()=>{const v=await import('./db.js');const b=await v.readBackup(await v.makeBackup());return b.images.map(i=>i.night);});assert.deepEqual(backup,[false,true]);
+  await page.locator('#appearance').click();await page.locator('#appearance md-select-option[value="auto"]').click();
+  await page.waitForFunction(async()=> (await (await import('./db.js')).getSettings()).appearance==='auto');
+  await page.locator('.tile').first().locator('.view').click();await page.waitForFunction(id=>document.querySelector('.tile.selected')?.dataset.id!==id,night);
+  await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(id=>document.querySelector('.tile.selected')?.dataset.id===id,night);
+  assert(await page.locator('.tile').first().locator('.view').isDisabled());
+  await page.locator('.tile').nth(1).locator('.night').click();await page.waitForFunction(()=>!document.querySelector('.wallpaper') && !document.getElementById('welcome').hidden);
+  await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.querySelector('.wallpaper'));
+  assert.equal(await page.locator('.tile .view:disabled').count(),0);
+  console.log('PASS Night markers, backup, Auto system changes, empty Night and Day selection');
+} finally {await context?.close();fs.rmSync(profile,{recursive:true,force:true});}})().catch(error=>{console.error(error);process.exitCode=1;});

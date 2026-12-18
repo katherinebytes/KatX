@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Still · KatX</title><link rel="icon" href="icons/icon-32.png"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="stage" aria-label="Wallpaper"></main>
+<section id="welcome" hidden>
+  <h1>Wallpapers</h1>
+  <p id="welcomeMessage">Choose images for your new tabs</p>
+  <md-filled-button id="firstUpload">Add images</md-filled-button>
+</section>
+<div id="reveal" aria-label="Wallpaper controls hover area">
+<md-icon-button id="toggle" aria-label="Open wallpaper controls" aria-expanded="false" aria-controls="panel" aria-keyshortcuts="S" title="Wallpaper controls (S)">
+  <svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h5m4 0h3M2 8h9m-9 4h2m4 0h6M7 2.5v3M11 6.5v3m-7 1v3"/></svg>
+</md-icon-button>
+<aside id="panel" aria-label="Wallpaper settings" inert>
+  <header class="drawer-header">
+    <div class="katx-brand"><img class="katx-mark" src="icons/icon-48.png" alt="" width="20" height="20">KatX</div>
+    <md-icon-button id="close" aria-label="Close controls" aria-keyshortcuts="Escape" title="Close controls (Esc)">
+      <svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+    </md-icon-button>
+  </header>
+  <div class="panel-body">
+    <div class="drawer-tools">
+      <div class="tool-actions" aria-label="KatX tools">
+        <a class="tool-button quiet" href="popup.html#veil" target="_blank" rel="noopener">Manage Veil</a>
+        <button class="tool-button quiet" type="button" data-export-tabs>Download tab URLs</button>
+      </div>
+      <p class="tool-status" data-export-status role="status"></p>
+    </div>
+    <div class="section-title">
+      <div><h2>Wallpapers</h2><span id="count">0 images</span></div>
+      <md-text-button id="upload">Add images</md-text-button>
+    </div>
+    <div id="library" class="library"></div>
+    <md-text-button id="downloadWallpapers" disabled>Download wallpapers</md-text-button>
+    <input id="files" type="file" accept="image/*,.avif,.heic,.heif,.jxl" multiple hidden>
+    <div class="fields">
+      <md-outlined-select id="appearance" label="Wallpaper mode" quick>
+        <md-select-option value="day"><div slot="headline">Day</div></md-select-option>
+        <md-select-option value="night"><div slot="headline">Night</div></md-select-option>
+        <md-select-option value="auto"><div slot="headline">Auto</div></md-select-option>
+      </md-outlined-select>
+      <md-outlined-select id="mode" label="New tab" quick>
+        <md-select-option value="sequential"><div slot="headline">Sequential</div></md-select-option>
+        <md-select-option value="random"><div slot="headline">Random</div></md-select-option>
+      </md-outlined-select>
+      <md-outlined-select id="fit" label="Image fit" quick>
+        <md-select-option value="cover"><div slot="headline">Fill screen</div></md-select-option>
+        <md-select-option value="contain"><div slot="headline">Whole image</div></md-select-option>
+      </md-outlined-select>
+    </div>
+    <md-divider></md-divider>
+    <div class="setting"><label for="slideshow">Random slideshow</label><md-switch id="slideshow" aria-label="Random slideshow"></md-switch></div>
+    <div id="timing" class="fields" hidden>
+      <md-outlined-text-field id="minDelay" label="Min. interval" suffix-text="s" type="number" min="3" max="86400" value="30"></md-outlined-text-field>
+      <md-outlined-text-field id="maxDelay" label="Max. interval" suffix-text="s" type="number" min="3" max="86400" value="90"></md-outlined-text-field>
+    </div>
+    <div class="fields">
+      <md-outlined-select id="effect" label="Transition" quick>
+        <md-select-option value="crossfade"><div slot="headline">Crossfade</div></md-select-option>
+        <md-select-option value="zoom"><div slot="headline">Zoom</div></md-select-option>
+        <md-select-option value="wipe"><div slot="headline">Wipe</div></md-select-option>
+        <md-select-option value="wipe-crossfade"><div slot="headline">Wipe crossfade</div></md-select-option>
+        <md-select-option value="black"><div slot="headline">Through black</div></md-select-option>
+        <md-select-option value="random"><div slot="headline">Random</div></md-select-option>
+      </md-outlined-select>
+      <md-outlined-text-field id="duration" label="Duration" suffix-text="s" type="number" min="0.2" max="30" step="0.2" value="2"></md-outlined-text-field>
+    </div>
+    <md-outlined-button id="test">Test transition</md-outlined-button>
+    <p id="testHint" class="supporting" hidden>Add two images to preview</p>
+    <md-divider></md-divider>
+    <div class="setting">
+      <div><label for="hdr">HDR</label><p id="hdrStatus" class="supporting">Checking display…</p></div>
+      <md-switch id="hdr" aria-label="HDR" aria-describedby="hdrStatus" selected></md-switch>
+    </div>
+    <details class="disclosure storage"><summary>Storage and backup</summary>
+      <p id="storageStatus" class="supporting">Opening image vault…</p>
+      <p id="storageDetail" class="supporting">Original files saved locally</p>
+      <div class="backup"><md-text-button id="export">Export backup</md-text-button><md-text-button id="import">Restore backup</md-text-button></div>
+      <p class="supporting">Export a backup before uninstalling</p>
+    </details>
+    <input id="backupFile" type="file" accept=".still" hidden>
+  </div>
+</aside>
+</div>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+<script type="module" src="actions.js"></script>
+</body></html>

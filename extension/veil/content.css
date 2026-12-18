@@ -1,0 +1,55 @@
+/* No padding, borders, positioning, or font changes: preserve native text flow. */
+span[data-veil-token] {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  vertical-align: baseline !important;
+  border-radius: 5px !important;
+  -webkit-box-decoration-break: clone !important;
+  box-decoration-break: clone !important;
+}
+span[data-veil-token][data-veil-hidden] {
+  text-decoration: none !important;
+  background-color: color-mix(in srgb, var(--veil-surface, #eaf0e6) 82%, var(--veil-particle-color, currentColor)) !important;
+  background-image: radial-gradient(circle at var(--veil-x1, 1px) var(--veil-y1, 2px), rgba(255,255,255,.85) 0 .45px, transparent .9px),
+    radial-gradient(circle at var(--veil-x2, 4px) var(--veil-y2, 5px), color-mix(in srgb, var(--veil-particle-color, currentColor) 80%, transparent) 0 .45px, transparent .9px),
+    radial-gradient(circle at var(--veil-x3, 3px) var(--veil-y3, 1px), rgba(255,255,255,.85) 0 .35px, transparent .8px),
+    radial-gradient(circle at var(--veil-x4, 7px) var(--veil-y4, 4px), color-mix(in srgb, var(--veil-particle-color, currentColor) 80%, transparent) 0 .4px, transparent .85px),
+    radial-gradient(circle at var(--veil-x5, 5px) var(--veil-y5, 7px), rgba(255,255,255,.85) 0 .5px, transparent 1px),
+    radial-gradient(circle at var(--veil-x6, 2px) var(--veil-y6, 6px), color-mix(in srgb, var(--veil-particle-color, currentColor) 80%, transparent) 0 .35px, transparent .8px) !important;
+  background-size: 13px 17px, 19px 15px, 23px 19px, 27px 23px, 31px 27px, 37px 29px !important;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent), inset 0 1px 4px color-mix(in srgb, currentColor 25%, transparent) !important;
+  animation: veil-drift-8f24 8s linear infinite !important;
+  transition: box-shadow 180ms ease !important;
+  animation-delay: var(--veil-phase, 0s) !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+span[data-veil-token][data-veil-hidden] > span { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+span[data-veil-token][data-veil-hidden]:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent), inset 0 0 9px color-mix(in srgb, currentColor 25%, transparent) !important; }
+span[data-veil-token][data-veil-hidden]:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: 1px !important;
+}
+@keyframes veil-drift-8f24 {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 13px -17px, -19px 15px, 23px 19px, -27px -23px, 31px -27px, -37px 29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  span[data-veil-token][data-veil-hidden] { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  span[data-veil-token][data-veil-hidden] { forced-color-adjust: none !important; background: #666 !important; }
+}
+
+/* Values remain untouched; fields.js mirrors their visible text and spoilers. */
+input[data-veil-field], textarea[data-veil-field] {
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}

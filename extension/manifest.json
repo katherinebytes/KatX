@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "KatX",
+  "version": "2.1.6",
+  "description": "Manage tabs by domain, Veil word protection, Still wallpapers, and tab URL export.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "downloads",
+    "contextMenus",
+    "favicon"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAofwxZmfV89FmoeYRhjzT+0ie4qGz7MtgFjP0+1JpZ7ga8RFGmkXBJO29UnDmmF1UBpiC08+iVyar3+f1cZ4+YP1YM8X9MNZEX3HpseHgD6WWgSqegal1IFXC8V0AXzapM/2QU0dqSDVU75EVV3xKDfk0IaqoKb9LgovOz4Xjlmqt0GF6avkNEqHI7B2v9GlntZKXiDGykkV6ytvrbGcILj8mVeJ5ty4uieUH4FS90PheSRSzcSlfPytQ6zYlSmasd67oOWLnOhK/oQlfcK53Wjoo+7BxN4TNpMoJO7n68xCmMuxzDnLR1DyOdbQwvh8FAxBUWEXZseOrciGIHt51hwIDAQAB",
+  "incognito": "spanning",
+  "action": {
+    "default_title": "KatX",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "export-open-pages": {
+      "description": "Download open tab URLs"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "veil/image-menu.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "veil/matcher.js",
+        "veil/content.js",
+        "veil/fields.js"
+      ],
+      "css": [
+        "veil/content.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}
