@@ -324,8 +324,13 @@ async function exerciseTabManager(controller, base) {
   await manager.locator('#tab-search').fill('second');
   const close = manager.getByRole('button', { name: /Close all .* tabs from 127\.0\.0\.1/ });
   assert.equal(await close.textContent(), '×');
+  await manager.bringToFront();
   await close.hover();
-  assert.equal(await close.evaluate(el => getComputedStyle(el).color), 'rgb(161, 39, 38)');
+  // Tab events can replace the entire list between hovering and reading its style.
+  await manager.waitForFunction(() => {
+    const current = document.querySelector('.close-domain:hover[aria-label$="from 127.0.0.1"]');
+    return current && getComputedStyle(current).color === 'rgb(161, 39, 38)';
+  });
   await close.click();
   await manager.waitForFunction(() => !document.querySelector('#domain-list').textContent.includes('127.0.0.1'));
   assert.equal(manager.isClosed(), false);
