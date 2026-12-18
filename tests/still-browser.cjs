@@ -7,7 +7,7 @@ const url=`chrome-extension://${id}/newtab.html`;
 fs.mkdirSync(artifacts,{recursive:true});
 const errors=[];const reports=[];
 let context;
-async function launch(){context=await chromium.launchPersistentContext(profile,{executablePath,headless:true,viewport:{width:1440,height:960},args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));return context;}
+async function launch(){context=await chromium.launchPersistentContext(profile,{executablePath,downloadsPath:path.join(profile,'downloads'),headless:true,viewport:{width:1440,height:960},args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`]});context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));return context;}
 async function newPage(){const page=await context.newPage();await page.goto(url);await page.waitForFunction(()=>document.getElementById('storageStatus').textContent==='Protected extension storage');return page;}
 async function db(page,body,arg){return page.evaluate(new Function(`return async function(arg) { const vault = await import("./db.js"); ${body} }`)(),arg);}
 async function selectMaterial(page,id,value) {
@@ -111,7 +111,10 @@ function fixture(name,top,bottom){const svg=`<svg xmlns="http://www.w3.org/2000/
   assert.equal(new Set(directions.map(direction=>direction.gradient)).size,8);
   assert(directions.every(direction=>direction.start!==direction.end));
   report('Fuzzy wipe can enter from all four sides and four corners');
-  await page.keyboard.press('Escape');await page.mouse.move(1410,930);await page.waitForFunction(()=>getComputedStyle(document.getElementById('panel')).visibility==='visible');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(10,10);
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('panel')).visibility==='hidden');
+  await page.mouse.move(1410,930);await page.waitForFunction(()=>getComputedStyle(document.getElementById('panel')).visibility==='visible');
   await page.locator('#test').click();await page.waitForFunction(()=>document.body.classList.contains('preview'));await page.mouse.move(10,10);
   await page.waitForFunction(()=>!document.body.classList.contains('preview') && getComputedStyle(document.getElementById('panel')).visibility==='hidden');
   await page.keyboard.press('s');report('Preview restores hover behavior when pointer leaves the controls');
