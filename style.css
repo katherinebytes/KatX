@@ -238,3 +238,23 @@ code { font: inherit; color: var(--ink); overflow-wrap: anywhere; }
   .projects, .contact { grid-template-columns: max(158px, 16%) minmax(0, 1fr); }
   .project-list li { grid-template-columns: 102px minmax(0, 1fr) 106px; }
 }
+
+html { background: var(--paper); color: var(--ink); }
+/* The scene should stay put even when a longer title wraps. */
+@media (width > 720px) {
+  .winter { align-self: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-arrival="pixel"] :is(.intro > :first-child, main, footer) {
+    animation: ink-arrives 208ms cubic-bezier(.2,.7,.2,1);
+  }
+  html[data-arrival="soft"] :is(.intro > :first-child, main, footer) {
+    animation: soft-arrival 170ms cubic-bezier(.2,.7,.2,1);
+  }
+  html[data-arrival="soft"] .winter {
+    animation: scene-arrives 170ms ease-out;
+  }
+}
+@keyframes ink-arrives { from { opacity: .32; } }
+@keyframes soft-arrival { from { opacity: .32; transform: translateY(4px); } }
+@keyframes scene-arrives { from { opacity: .55; } }
