@@ -1,10 +1,11 @@
 function mountPortfolio() {
+const copies = {"https://k8i.xyz":{"html":"\n  \u003cdiv class=\"sheet\">\n    \u003cheader class=\"intro\">\n      \u003ch1 id=\"site-title\">k8i\u003cspan class=\"domain-dot\">.\u003c/span>x\u003cspan class=\"domain-y\">y\u003c/span>z\u003c/h1>\n      \u003cfigure class=\"winter\">\n        \u003ccanvas id=\"winter-scene\" width=\"264\" height=\"144\">\u003c/canvas>\n      \u003c/figure>\n    \u003c/header>\n    \n\n    \u003cmain>\n      \u003csection class=\"projects\">\n        \u003ch2 id=\"projects-title\">Projects\u003c/h2>\n        \u003cul class=\"project-list\">\n          \u003cli>\n            \u003ch3>\u003ca>Cas \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>CasTrack, Polycas and Ren’cas for the fx-CG50.\u003c/p>\n            \u003cspan>Casio\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>DarkBurn \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Draw and simulate jobs for ZING CO₂ lasers.\u003c/p>\n            \u003cspan>Desktop\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>Dimmer \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Keep one screen bright and dim the others.\u003c/p>\n            \u003cspan>macOS\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>Game asset tools\u003c/h3>\n            \u003cp>Extract assets from game files.\u003c/p>\n            \u003cspan>Utilities\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>KatX \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Group tabs by site, hide spoilers and pick new tab wallpapers.\u003c/p>\n            \u003cspan>Chrome\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>SchoolDeck \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Keep your school timetable handy.\u003c/p>\n            \u003cspan>iOS / Android / Mac\u003c/span>\n          \u003c/li>\n        \u003c/ul>\n      \u003c/section>\n    \u003c/main>\n\n    \u003cfooter class=\"contact\">\n      \u003ch2 id=\"contact-title\">Contact\u003c/h2>\n      \u003cul class=\"contact-list\">\n        \u003cli>\u003ca class=\"contact-primary\">X\u003c/a>\u003c/li>\n        \u003cli>\u003ca>GitHub\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Discord\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Signal\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Email\u003c/a>\u003c/li>\n      \u003c/ul>\n    \u003c/footer>\n  \u003c/div>\n","css":"*, *::before, *::after { box-sizing: border-box; }\n\n\n\nh1, h2, h3, p, figure, ul { margin: 0; }\n\n.sheet {\n  width: min(100% - 112px, 1248px);\n  margin-inline: auto;\n}\n\n.domain-dot { color: var(--accent); }\n.domain-y { margin-inline-start: -.065em; }\n\n.project-list li > span {\n  color: var(--muted);\n  font: .8125rem/1.4 var(--notes);\n}\n\n.intro {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 45%;\n  align-items: center;\n  gap: 28px;\n  padding-block: clamp(36px, 5.5vw, 80px) 36px;\n  border-bottom: 1px solid var(--ink);\n}\n\nh1 {\n  margin-left: -.055em;\n  font: 700 clamp(4rem, 10.1vw, 10rem)/.86 var(--display);\n  letter-spacing: -.078em;\n  transform: translateY(.015em);\n}\n\n.winter {\n  overflow: hidden;\n  background: var(--art);\n  aspect-ratio: 11 / 6;\n}\n\n.winter canvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n  image-rendering: pixelated;\n}\n\n.projects, .contact {\n  display: grid;\n  grid-template-columns: 20% minmax(0, 1fr);\n  align-items: first baseline;\n}\n\nh2 {\n  font: 600 1.75rem/1.2 var(--plex-mono);\n}\n\n.project-list, .contact-list {\n  padding: 0;\n  list-style: none;\n}\n\n.project-list li {\n  display: grid;\n  grid-template-columns: minmax(176px, 1fr) minmax(0, 2fr) minmax(96px, auto);\n  align-items: baseline;\n  column-gap: 20px;\n  min-height: 56px;\n  padding-block: 15px 14px;\n  border-bottom: 1px solid var(--rule);\n}\n\n.project-list li:last-child { border-bottom: 0; }\n\nh3 {\n  font: 600 1.25rem/1.25 var(--plex-mono);\n}\n\n.project-list p {\n  color: var(--muted);\n  font-family: var(--plex-mono);\n}\n.project-list li > span { text-align: right; }\n\n.contact {\n  border-top: 1px solid var(--ink);\n  padding-block: 20px 32px;\n}\n\n.contact-list {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 8px clamp(8px, 2vw, 24px);\n  font: 700 1.125rem/1.25 var(--display);\n}\n\n.contact-list a {\n  display: block;\n  inline-size: 118px;\n  padding: 8px 12px 7px;\n  color: inherit;\n  text-align: center;\n  text-decoration: none;\n}\n\n.contact-list a:is(.contact-primary, :hover, :focus-visible) {\n  background: var(--accent);\n  color: var(--on-accent);\n}\n\n.contact-list a:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n}\n\n@media (width > 720px) {\n  :is(.projects, .contact) > h2 {\n    position: relative;\n    inset-block-start: 3px;\n  }\n}\n\n@media (max-width: 1060px) {\n  .sheet { width: calc(100% - 64px); }\n  .projects, .contact { grid-template-columns: max(144px, 16%) minmax(0, 1fr); }\n  .project-list li {\n    grid-template-columns: minmax(136px, 1fr) minmax(0, 2fr) minmax(80px, auto);\n    column-gap: 12px;\n  }\n}\n\n@media (max-width: 720px) {\n  .sheet { width: calc(100% - 36px); }\n  .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 32px 20px; }\n  h1 { font-size: clamp(3.375rem, 15vw, 6.5rem); }\n  .projects, .contact { grid-template-columns: minmax(0, 1fr); }\n  .projects h2 { margin-block: 16px 12px; }\n  .project-list li {\n    grid-template-columns: minmax(0, 1fr) auto;\n    row-gap: 4px;\n    padding-block: 12px;\n  }\n  .project-list li > span { grid-column: 2; grid-row: 1; }\n  .project-list p { grid-column: 1 / -1; }\n  .contact { gap: 12px; }\n}\n\n.project-list h3 a {\n  color: var(--accent);\n  text-decoration: none;\n  text-underline-offset: .18em;\n}\n.project-list h3 a span { font: 1rem var(--plex-mono); }\n.project-list h3 a:is(:hover,:focus-visible) { text-decoration: underline; }\n.project-list h3 a:focus-visible { outline: 2px solid; outline-offset: 3px; }\n\n@media (width > 720px) { .winter { align-self: start } }"}}
 const marker = "#k8i-from="
 const rules = {"https://k8i.xyz":"{\"prefetch\":[{\"urls\":[\"https://k8i.xyz/#k8i-from=katx.k8i.xyz\"],\"eagerness\":\"immediate\"}]}"}
 const allowLinkPrefetch = true
 // The build supplies one rule per connected site. Never speculate on arbitrary
 // links, downloads or app endpoints. All pointer samples stay in this document.
-function warmLinks(destination) {
+function warmLinks(destination, handoff) {
   const links = [...document.links].filter(destination)
   // WebKit can recognise the rule format but reject all cross-origin
   // prefetches. Use connection hints alone without resource prefetch support.
@@ -41,9 +42,10 @@ function warmLinks(destination) {
     // Limit guesses while someone scans the list. A sustained change of mind
     // can replace a stale prediction without fetching the entire portfolio.
     const now = performance.now()
+    const fragment = handoff()
     const existing = fetched.get(origin)
     if (existing) {
-      if (now - existing.time < 30000) return
+      if (existing.fragment === fragment && now - existing.time < 30000) return
       existing.node.remove()
       fetched.delete(origin)
     }
@@ -57,7 +59,9 @@ function warmLinks(destination) {
     if (native) {
       node = document.createElement('script')
       node.type = 'speculationrules'
-      node.textContent = rules[origin]
+      const rule = JSON.parse(rules[origin])
+      rule.prefetch[0].urls[0] = origin + '/' + fragment
+      node.textContent = JSON.stringify(rule)
     } else {
       node = document.createElement('link')
       node.rel = 'prefetch'
@@ -65,7 +69,7 @@ function warmLinks(destination) {
       node.fetchPriority = 'low'
     }
     document.head.append(node)
-    fetched.set(origin, { node, time: now })
+    fetched.set(origin, { node, fragment, time: now })
   }
 
   function reset() {
@@ -219,7 +223,11 @@ function startPortfolio(home, scene, scenes) {
       finish()
       return
     }
-    if (!arrival.previous) return
+    // Crossfade one opaque page over the other. The paper never shows through
+    // both layers, and the canvas and text advance on the same visible frames.
+    const blend = Math.min(1, arrival.elapsed / (arrival.soft ? 170 : 180))
+    arrival.layer.style.opacity = 1 - blend * blend * (3 - 2 * blend)
+    if (arrival.soft) return
     const { previous, buffer } = arrival
     previous.draw(time)
     const p = t * t * (3 - 2 * t)
@@ -247,6 +255,7 @@ function startPortfolio(home, scene, scenes) {
   }
 
   function finish() {
+    arrival?.layer.remove()
     arrival = null
     delete root.dataset.arrival
   }
@@ -267,15 +276,28 @@ function startPortfolio(home, scene, scenes) {
         pending = origin
         return
       }
-      if (mobile.matches) {
-        arrival = { origin, elapsed: 0, ms: 170 }
-        root.dataset.arrival = 'soft'
-      } else {
-        const buffer = canvas.cloneNode(false)
-        const previous = scenes[origin](buffer, dark, false)
-        arrival = { origin, elapsed: 0, ms: 260, buffer, previous }
-        root.dataset.arrival = 'pixel'
-      }
+      const soft = mobile.matches
+      const layer = document.createElement('div')
+      layer.className = 'previous-page'
+      layer.inert = true
+      layer.setAttribute('aria-hidden', 'true')
+      const shadow = layer.attachShadow({ mode: 'closed' })
+      const copy = copies[origin]
+      const style = document.createElement('style')
+      style.textContent = copy.css
+      shadow.innerHTML = copy.html
+      shadow.prepend(style)
+      const buffer = shadow.querySelector('#winter-scene')
+      const previous = scenes[origin](buffer, dark, false)
+      previous.draw((performance.timeOrigin + performance.now()) / 1000)
+      document.body.append(layer)
+      // A project link can be several screens down on a phone. Keep the
+      // outgoing copy at that viewport until the new page has taken over.
+      const offset = origin === home ? fromY : 0
+      if (offset) layer.scrollTop = offset
+      if (offset || window.scrollY) layer.classList.add('scrolled')
+      arrival = { origin, elapsed: 0, ms: soft ? 170 : 260, soft, buffer, previous, layer }
+      root.dataset.arrival = soft ? 'soft' : 'pixel'
     }
     resume()
   }
@@ -314,10 +336,12 @@ function startPortfolio(home, scene, scenes) {
   const navigation = performance.getEntriesByType('navigation')[0]
   // Keep the handoff within this navigation, even with referrers disabled.
   // Only accept a known scene. Strip the fragment without adding a history entry.
-  const from = Object.keys(scenes).find(origin => location.hash === marker + new URL(origin).hostname)
+  const [sourceHash, offset] = location.hash.split('&y=')
+  const from = Object.keys(scenes).find(origin => sourceHash === marker + new URL(origin).hostname)
+  const fromY = from === home && /^\d{1,6}$/.test(offset) ? Number(offset) : history.state?.portfolioY || 0
   if (from) {
     try {
-      history.replaceState({ ...history.state, portfolioFrom: from }, '', location.pathname + location.search)
+      history.replaceState({ ...history.state, portfolioFrom: from, portfolioY: fromY }, '', location.pathname + location.search)
     } catch { /* History may be unavailable in a sandboxed preview. */ }
   }
   const referrer = document.referrer && new URL(document.referrer).origin
@@ -332,6 +356,13 @@ function startPortfolio(home, scene, scenes) {
       anchor.href === anchor.origin + '/' ? anchor.origin : null
   }
 
+  // Fragments are discarded on arrival. Use exactly the same URL for
+  // speculation and the click, including the homepage scroll offset.
+  function handoff() {
+    const y = here === home ? Math.round(window.scrollY) : 0
+    return marker + location.hostname + (y > 0 ? '&y=' + y : '')
+  }
+
   // Never delay navigation or override browser link handling.
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -339,7 +370,7 @@ function startPortfolio(home, scene, scenes) {
     departedTo = destination(anchor)
     if (departedTo) {
       const href = anchor.getAttribute('href')
-      anchor.hash = marker + location.hostname
+      anchor.hash = handoff()
       setTimeout(() => anchor.setAttribute('href', href), 0)
     }
     if (departedTo || history.state?.portfolioTo) {
@@ -349,7 +380,7 @@ function startPortfolio(home, scene, scenes) {
     }
   })
 
-  document.addEventListener('DOMContentLoaded', () => warmLinks(destination), { once: true })
+  document.addEventListener('DOMContentLoaded', () => warmLinks(destination, handoff), { once: true })
 }
 
 startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
