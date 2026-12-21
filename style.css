@@ -253,6 +253,9 @@ html {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* The click already supplied the exact offset. Font layout must not
+     anchor the copy to a different line while the response streams in. */
+  overflow-anchor: none;
   z-index: 1;
   background: var(--paper);
   font: 1rem/1.5 system-ui, sans-serif;
