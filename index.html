@@ -251,13 +251,23 @@ code { font: inherit; color: var(--ink); overflow-wrap: anywhere; }
   .project-list li { grid-template-columns: 102px minmax(0, 1fr) 106px; }
 }
 
-html { background: var(--paper); color: var(--ink); }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  /* Long and short pages need the same layout viewport, including the
+     fixed copy of the previous page. Overlay scrollbars take no space. */
+  scrollbar-gutter: stable;
+}
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
 .previous-page {
   position: fixed;
   inset: 0;
   overflow: hidden;
   z-index: 1;
   background: var(--paper);
+  font: 1rem/1.5 system-ui, sans-serif;
   pointer-events: none;
   user-select: none;
 }
@@ -278,7 +288,7 @@ html { background: var(--paper); color: var(--ink); }
 @keyframes settle { from { transform: scale(1.015); } }
 @keyframes soft-arrival { from { transform: translateY(4px); } }
 </style>
-  <script>function mountPortfolio() {
+  <script>const mountPortfolio = (() => {
 const copies = {"https://k8i.xyz":{"html":"\n  \u003cdiv class=\"sheet\">\n    \u003cheader class=\"intro\">\n      \u003ch1 id=\"site-title\">k8i\u003cspan class=\"domain-dot\">.\u003c/span>x\u003cspan class=\"domain-y\">y\u003c/span>z\u003c/h1>\n      \u003cfigure class=\"winter\">\n        \u003ccanvas id=\"winter-scene\" width=\"264\" height=\"144\">\u003c/canvas>\n      \u003c/figure>\n    \u003c/header>\n    \n\n    \u003cmain>\n      \u003csection class=\"projects\">\n        \u003ch2 id=\"projects-title\">Projects\u003c/h2>\n        \u003cul class=\"project-list\">\n          \u003cli>\n            \u003ch3>\u003ca>App Unfucker \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Fix Mac apps and executables that won’t open.\u003c/p>\n            \u003cspan>macOS\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>Cas \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>CasTrack, Polycas and Ren’cas for the fx-CG50.\u003c/p>\n            \u003cspan>Casio\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>DarkBurn \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Draw and simulate jobs for ZING CO₂ lasers.\u003c/p>\n            \u003cspan>Desktop\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>Dimmer \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Keep one screen bright and dim the others.\u003c/p>\n            \u003cspan>macOS\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>Game asset tools\u003c/h3>\n            \u003cp>Extract assets from game files.\u003c/p>\n            \u003cspan>Utilities\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>KatX \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Group tabs by site, hide spoilers and pick new tab wallpapers.\u003c/p>\n            \u003cspan>Chrome\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>SchoolDeck \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Keep your school timetable handy.\u003c/p>\n            \u003cspan>iOS / Android / Mac\u003c/span>\n          \u003c/li>\n          \u003cli>\n            \u003ch3>\u003ca>Strikeline \u003cspan>↗\u003c/span>\u003c/a>\u003c/h3>\n            \u003cp>Vehicle combat with friends or bots.\u003c/p>\n            \u003cspan>Browser game\u003c/span>\n          \u003c/li>\n        \u003c/ul>\n      \u003c/section>\n    \u003c/main>\n\n    \u003cfooter class=\"contact\">\n      \u003ch2 id=\"contact-title\">Contact\u003c/h2>\n      \u003cul class=\"contact-list\">\n        \u003cli>\u003ca class=\"contact-primary\">X\u003c/a>\u003c/li>\n        \u003cli>\u003ca>GitHub\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Discord\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Signal\u003c/a>\u003c/li>\n        \u003cli>\u003ca>Email\u003c/a>\u003c/li>\n      \u003c/ul>\n    \u003c/footer>\n  \u003c/div>\n","css":"*, *::before, *::after { box-sizing: border-box; }\n\n\n\nh1, h2, h3, p, figure, ul { margin: 0; }\n\n.sheet {\n  width: min(100% - 112px, 1248px);\n  margin-inline: auto;\n}\n\n.domain-dot { color: var(--accent); }\n.domain-y { margin-inline-start: -.065em; }\n\n.project-list li > span {\n  color: var(--muted);\n  font: .8125rem/1.4 var(--notes);\n}\n\n.intro {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 45%;\n  align-items: center;\n  gap: 28px;\n  padding-block: clamp(36px, 5.5vw, 80px) 36px;\n  border-bottom: 1px solid var(--ink);\n}\n\nh1 {\n  margin-left: -.055em;\n  font: 700 clamp(4rem, 10.1vw, 10rem)/.86 var(--display);\n  letter-spacing: -.078em;\n  transform: translateY(.015em);\n}\n\n.winter {\n  overflow: hidden;\n  background: var(--art);\n  aspect-ratio: 11 / 6;\n}\n\n.winter canvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n  image-rendering: pixelated;\n}\n\n.projects, .contact {\n  display: grid;\n  grid-template-columns: 20% minmax(0, 1fr);\n  align-items: first baseline;\n}\n\nh2 {\n  font: 600 1.75rem/1.2 var(--plex-mono);\n}\n\n.project-list, .contact-list {\n  padding: 0;\n  list-style: none;\n}\n\n.project-list li {\n  display: grid;\n  grid-template-columns: minmax(176px, 1fr) minmax(0, 2fr) minmax(96px, auto);\n  align-items: baseline;\n  column-gap: 20px;\n  min-height: 56px;\n  padding-block: 15px 14px;\n  border-bottom: 1px solid var(--rule);\n}\n\n.project-list li:last-child { border-bottom: 0; }\n\nh3 {\n  font: 600 1.25rem/1.25 var(--plex-mono);\n}\n\n.project-list p {\n  color: var(--muted);\n  font-family: var(--plex-mono);\n}\n.project-list li > span { text-align: right; }\n\n.contact {\n  border-top: 1px solid var(--ink);\n  padding-block: 20px 32px;\n}\n\n.contact-list {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: baseline;\n  gap: 8px clamp(8px, 2vw, 24px);\n  font: 700 1.125rem/1.25 var(--display);\n}\n\n.contact-list a {\n  display: block;\n  inline-size: 118px;\n  padding: 8px 12px 7px;\n  color: inherit;\n  text-align: center;\n  text-decoration: none;\n}\n\n.contact-list a:is(.contact-primary, :hover, :focus-visible) {\n  background: var(--accent);\n  color: var(--on-accent);\n}\n\n.contact-list a:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 2px;\n}\n\n@media (width > 720px) {\n  :is(.projects, .contact) > h2 {\n    position: relative;\n    inset-block-start: 3px;\n  }\n}\n\n@media (max-width: 1060px) {\n  .sheet { width: calc(100% - 64px); }\n  .projects, .contact { grid-template-columns: max(144px, 16%) minmax(0, 1fr); }\n  .project-list li {\n    grid-template-columns: minmax(136px, 1fr) minmax(0, 2fr) minmax(80px, auto);\n    column-gap: 12px;\n  }\n}\n\n@media (max-width: 720px) {\n  .sheet { width: calc(100% - 36px); }\n  .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 32px 20px; }\n  h1 { font-size: clamp(3.375rem, 15vw, 6.5rem); }\n  .projects, .contact { grid-template-columns: minmax(0, 1fr); }\n  .projects h2 { margin-block: 16px 12px; }\n  .project-list li {\n    grid-template-columns: minmax(0, 1fr) auto;\n    row-gap: 4px;\n    padding-block: 12px;\n  }\n  .project-list li > span { grid-column: 2; grid-row: 1; }\n  .project-list p { grid-column: 1 / -1; }\n  .contact { gap: 12px; }\n}\n\n.project-list h3 a {\n  color: var(--accent);\n  text-decoration: none;\n  text-underline-offset: .18em;\n}\n.project-list h3 a span { font: 1rem var(--plex-mono); }\n.project-list h3 a:is(:hover,:focus-visible) { text-decoration: underline; }\n.project-list h3 a:focus-visible { outline: 2px solid; outline-offset: 3px; }\n\n@media (width > 720px) { .winter { align-self: start } }"}}
 const marker = "#k8i-from="
 const rules = {"https://k8i.xyz":"{\"prefetch\":[{\"urls\":[\"https://k8i.xyz/#k8i-from=katx.k8i.xyz\"],\"eagerness\":\"immediate\"}]}"}
@@ -323,6 +333,9 @@ function warmLinks(destination, handoff) {
     // can replace a stale prediction without fetching the entire portfolio.
     const now = performance.now()
     const fragment = handoff()
+    // On CSP-restricted projects only the unscrolled rule has a build-time
+    // hash. A scrolled return can still use the preconnected socket.
+    if (native && !allowLinkPrefetch && fragment.includes('&y=')) return
     const existing = fetched.get(origin)
     if (existing) {
       if (existing.fragment === fragment && now - existing.time < 30000) return
@@ -487,15 +500,17 @@ function startPortfolio(home, scene, scenes) {
   const dark = matchMedia('(prefers-color-scheme: dark)')
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const mobile = matchMedia('(max-width: 720px)')
-  const canvas = document.querySelector('#winter-scene')
-  const view = canvas.getContext('2d')
   const here = location.origin
-  const current = scene(canvas, dark)
+  let canvas, view, current, prepared
   let frame, last = -Infinity, arrival, departedTo, pending
 
   // A shared clock keeps the car and snow moving across document boundaries.
   function draw(now) {
     const time = still.matches ? 0 : (performance.timeOrigin + now) / 1000
+    if (!current) {
+      prepared.previous.draw(time)
+      return
+    }
     current.draw(time)
     if (!arrival) return
     const t = arrival.elapsed / arrival.ms
@@ -509,16 +524,15 @@ function startPortfolio(home, scene, scenes) {
       const blend = Math.min(1, arrival.elapsed / (arrival.soft ? 170 : 180))
       arrival.layer.style.opacity = 1 - blend * blend * (3 - 2 * blend)
     }
-    if (arrival.soft) return
     const { previous, buffer } = arrival
-    previous.draw(time)
-    // At 30 Hz a smoothstep crosses most of the picture in two frames.
-    // Use a steady sweep there and keep the same 260 ms duration.
-    const p = arrival.lowFrameRate ? t : t * t * (3 - 2 * t)
+    previous?.draw(time)
+    if (arrival.soft) return
+    // The staggered rows already ease the start and end. Keep their speed
+    // constant even when the frame rate changes during the sweep.
     const { width, height } = canvas
     for (let y = 0; y < height; y += 4) {
       const edge = (y / 4 * 71) % 11 - 5
-      const revealed = 4 * Math.floor((width / 4 + 12) * p - 6 + edge)
+      const revealed = 4 * Math.floor((width / 4 + 12) * t - 6 + edge)
       const w = Math.min(width, width - revealed)
       const x = here === home ? 0 : width - w
       if (w > 0) view.drawImage(buffer, x, y, w, 4, x, y, w, 4)
@@ -529,11 +543,11 @@ function startPortfolio(home, scene, scenes) {
     // A slow first paint or a stalled tab must not consume the whole sweep.
     if (arrival) {
       const delta = Math.min(40, Math.max(0, now - (arrival.last ?? now)))
-      if (arrival.elapsed < 50 && delta > 24) arrival.lowFrameRate = true
       arrival.elapsed += delta
       arrival.last = now
     }
-    if (arrival || !current.fps || now - last >= 1000 / current.fps) {
+    const fps = current?.fps ?? prepared?.previous.fps
+    if (arrival || !fps || now - last >= 1000 / fps) {
       draw(now)
       last = now
     }
@@ -548,7 +562,7 @@ function startPortfolio(home, scene, scenes) {
 
   function resume() {
     cancelAnimationFrame(frame)
-    if (document.hidden) return
+    if ((!current && !prepared) || document.hidden) return
     last = performance.now()
     draw(last)
     if (!still.matches) frame = requestAnimationFrame(tick)
@@ -567,13 +581,10 @@ function startPortfolio(home, scene, scenes) {
     shadow.prepend(style)
     const buffer = shadow.querySelector('#winter-scene')
     const previous = scenes[origin](buffer, dark)
-    previous.draw((performance.timeOrigin + performance.now()) / 1000)
-    document.body.append(layer)
-    // A project link can be several screens down on a phone. Keep the
-    // outgoing copy at that viewport until the new page has taken over.
-    const offset = origin === home ? fromY : 0
-    if (offset) layer.scrollTop = offset
-    if (offset || window.scrollY) layer.classList.add('scrolled')
+    root.append(layer)
+    // Keep the copy at the scroll position where the link was clicked.
+    if (fromY) layer.scrollTop = fromY
+    if (fromY || window.scrollY) layer.classList.add('scrolled')
     return { previous, buffer, layer }
   }
 
@@ -606,7 +617,7 @@ function startPortfolio(home, scene, scenes) {
         return
       }
       const soft = mobile.matches
-      const transition = restored ? (soft ? {} : restoredScene()) : outgoing(origin)
+      const transition = restored ? (soft ? {} : restoredScene()) : prepared || outgoing(origin)
       arrival = { origin, elapsed: 0, ms: soft ? 170 : 260, soft, restored, ...transition }
       root.dataset.arrival = soft ? 'soft' : 'pixel'
     }
@@ -616,7 +627,8 @@ function startPortfolio(home, scene, scenes) {
   // Restoring a page from the back/forward cache can send media events just
   // after pageshow. Repaint both sides without cancelling a fresh sweep.
   dark.addEventListener('change', () => {
-    current.repaint()
+    current?.repaint()
+    prepared?.previous.repaint()
     arrival?.previous?.repaint?.()
     resume()
   })
@@ -632,10 +644,9 @@ function startPortfolio(home, scene, scenes) {
     resume()
   })
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && arrival) {
-      pending = { origin: arrival.origin, restored: arrival.restored }
-      finish()
-    }
+    // Pause a visible transition in place. Replaying it when the tab is
+    // focused would put the old layout back over the new one.
+    if (document.hidden && arrival) arrival.last = null
     if (!document.hidden && pending) enter(pending.origin, pending.restored)
     else resume()
   })
@@ -649,7 +660,7 @@ function startPortfolio(home, scene, scenes) {
   // Only accept a known scene. Strip the fragment without adding a history entry.
   const [sourceHash, offset] = location.hash.split('&y=')
   const from = Object.keys(scenes).find(origin => sourceHash === marker + new URL(origin).hostname)
-  const fromY = from === home && /^\d{1,6}$/.test(offset) ? Number(offset) : history.state?.portfolioY || 0
+  const fromY = from ? (/^\d{1,6}$/.test(offset) ? Number(offset) : 0) : history.state?.portfolioY || 0
   if (from) {
     try {
       history.replaceState({ ...history.state, portfolioFrom: from, portfolioY: fromY }, '', location.pathname + location.search)
@@ -659,7 +670,23 @@ function startPortfolio(home, scene, scenes) {
   const source = navigation?.type === 'back_forward'
     ? history.state?.portfolioTo || history.state?.portfolioFrom || from || referrer
     : from || referrer
-  enter(navigation?.type === 'reload' ? null : source)
+  const initial = navigation?.type === 'reload' ? null : source
+
+  // Some engines paint as soon as the body starts streaming, even with
+  // rel=expect. Put the complete outgoing viewport in place in the head.
+  // The end-of-body script starts the clock once all the rows are present.
+  for (const face of document.fonts) face.load().catch(() => {})
+  if (!still.matches && !document.hidden && initial !== here && Object.hasOwn(scenes, initial)) {
+    prepared = outgoing(initial)
+    resume()
+    // If the response is cut short, leave any links that arrived usable.
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!prepared) return
+      cancelAnimationFrame(frame)
+      prepared.layer.remove()
+      prepared = null
+    }, { once: true })
+  }
 
   function destination(anchor) {
     return anchor && !anchor.hasAttribute('download') && !anchor.target &&
@@ -668,9 +695,9 @@ function startPortfolio(home, scene, scenes) {
   }
 
   // Fragments are discarded on arrival. Use exactly the same URL for
-  // speculation and the click, including the homepage scroll offset.
+  // speculation and the click, including the scroll offset.
   function handoff() {
-    const y = here === home ? Math.round(window.scrollY) : 0
+    const y = Math.round(window.scrollY)
     return marker + location.hostname + (y > 0 ? '&y=' + y : '')
   }
 
@@ -692,6 +719,15 @@ function startPortfolio(home, scene, scenes) {
   })
 
   document.addEventListener('DOMContentLoaded', () => warmLinks(destination, handoff), { once: true })
+
+  return function mount() {
+    canvas = document.querySelector('#winter-scene')
+    view = canvas.getContext('2d')
+    current = scene(canvas, dark)
+    if (still.matches || document.hidden) prepared?.layer.remove()
+    enter(initial)
+    prepared = null
+  }
 }
 
 // Project illustrations use the same six inks as the homepage, plus a
@@ -820,7 +856,7 @@ function winter(canvas, dark, seed, paint) {
   return { draw, repaint, fps: 24 }
 }
 
-startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
+return startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
   return winter(canvas, dark, 217, ({
     deep, sky, shade, rock, rose, snow, light, rect, shape, line, disc, grain, random, foreground
   }) => {
@@ -1030,7 +1066,7 @@ startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
   return { draw: drawSnow, repaint: drawLandscape };
 }
 })
-}</script>
+})()</script>
 </head>
 <body>
   <div class="sheet">
@@ -1044,7 +1080,7 @@ startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
         <canvas id="winter-scene" width="264" height="144"></canvas>
       </figure>
     </header>
-    <script>mountPortfolio()</script>
+    
     <main>
       <section class="projects" aria-labelledby="get">
         <h2 id="get">Download</h2>
@@ -1084,6 +1120,6 @@ startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
       </ul>
     </footer>
   </div>
-<span id="portfolio-ready" hidden></span>
+<script>mountPortfolio()</script><span id="portfolio-ready" hidden></span>
 </body>
 </html>

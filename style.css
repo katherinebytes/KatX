@@ -239,13 +239,23 @@ code { font: inherit; color: var(--ink); overflow-wrap: anywhere; }
   .project-list li { grid-template-columns: 102px minmax(0, 1fr) 106px; }
 }
 
-html { background: var(--paper); color: var(--ink); }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  /* Long and short pages need the same layout viewport, including the
+     fixed copy of the previous page. Overlay scrollbars take no space. */
+  scrollbar-gutter: stable;
+}
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
 .previous-page {
   position: fixed;
   inset: 0;
   overflow: hidden;
   z-index: 1;
   background: var(--paper);
+  font: 1rem/1.5 system-ui, sans-serif;
   pointer-events: none;
   user-select: none;
 }
