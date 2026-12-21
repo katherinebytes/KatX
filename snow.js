@@ -210,7 +210,7 @@ function startPortfolio(home, scene, scenes) {
   const canvas = document.querySelector('#winter-scene')
   const view = canvas.getContext('2d')
   const here = location.origin
-  const current = scene(canvas, dark, true)
+  const current = scene(canvas, dark)
   let frame, last = -Infinity, arrival, departedTo, pending
 
   // A shared clock keeps the car and snow moving across document boundaries.
@@ -286,7 +286,7 @@ function startPortfolio(home, scene, scenes) {
     shadow.innerHTML = copy.html
     shadow.prepend(style)
     const buffer = shadow.querySelector('#winter-scene')
-    const previous = scenes[origin](buffer, dark, false)
+    const previous = scenes[origin](buffer, dark)
     previous.draw((performance.timeOrigin + performance.now()) / 1000)
     document.body.append(layer)
     // A project link can be several screens down on a phone. Keep the
@@ -414,134 +414,212 @@ function startPortfolio(home, scene, scenes) {
   document.addEventListener('DOMContentLoaded', () => warmLinks(destination, handoff), { once: true })
 }
 
-startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
-  const {width, height} = canvas
+// Project illustrations use the same six inks as the homepage, plus a
+// deeper foreground tone. Coordinates are pixels on the 264 × 144 canvas.
+function winter(canvas, dark, seed, paint) {
+  const { width, height } = canvas
   const view = canvas.getContext('2d')
-  const backdrop = document.createElement('canvas')
-  backdrop.width = width
-  backdrop.height = height
-  const art = backdrop.getContext('2d')
+  const sheet = () => {
+    const layer = document.createElement('canvas')
+    layer.width = width
+    layer.height = height
+    return layer
+  }
+  const back = sheet()
+  let front, animate, ink
 
-  function random(seed) {
+  function randomSource(n) {
     return () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-      return seed / 4294967296
+      n = (Math.imul(1664525, n) + 1013904223) >>> 0
+      return n / 4294967296
     }
   }
 
-  function box(x, y, w, h, color) {
-    art.fillStyle = color
-    art.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h))
+  function rect(color, x, y, w = 1, h = 1) {
+    ink.fillStyle = color
+    ink.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
   }
 
-  function disc(cx, cy, r, color) {
-    for (let y = -r; y <= r; y++) {
-      const dx = Math.floor(Math.sqrt(r*r - y*y))
-      box(cx - dx, cy + y, dx * 2 + 1, 1, color)
-    }
-  }
-
-  function windowScene() {
-    const rand = random(72)
-    const night = dark.matches
-    const ink = night ? '#161323' : '#371c30'
-    const roof = night ? '#382342' : '#693047'
-    const frost = night ? '#a999b8' : '#e5aaa1'
-    const snow = night ? '#e2dce7' : '#fff1d2'
-    const glow = '#ffd083'
-    const sky = night ? ['#201b3e','#322249','#462951','#5e2c57','#86405a','#b6575a']
-                      : ['#79344a','#9d3e51','#c45452','#e57155','#f89961','#ffbf70']
-    for (let i=0;i<6;i++) {
-      box(0,12+i*13,width,14,sky[i])
-      for (let j=0;j<20;j++) box(rand()*width,24+i*13+rand()*4,rand()*13,1,sky[i])
-    }
-    disc(74,47,19,snow)
-    if (night) disc(81,41,17,sky[2])
-    for (let i=0;i<30;i++) {
-      const x=rand()*width, y=32+rand()*33
-      box(x,y,rand()*27,1,sky[2])
-      box(x+6,y+2,rand()*16,1,sky[3])
-    }
-    for (let i=0;i<65;i++) box(rand()*width,rand()*44+14,1,1,snow)
-    for (let x=0;x<width;x+=3) {
-      const y=76+Math.sin(x/17)*6-rand()*6
-      box(x,y,3,68,sky[1])
-    }
-    // Lit windows and snow on the roofs.
-    for (let layer=0;layer<2;layer++) {
-      for (let x=-9; x<width;) {
-        const w=12+Math.floor(rand()*20)
-        const y=65+layer*31+Math.floor(rand()*23)
-        const wall=layer ? roof : sky[0]
-        box(x,y,w,144-y,wall)
-        box(x+w-4,y,4,144-y,ink)
-        box(x+3,y-5,6,6,wall)
-        box(x+2,y-6,8,2,frost)
-        box(x-1,y-2,w+2,3,layer ? snow : frost)
-        for (let j=y+5;j<123;j+=8) {
-          for (let k=x+3;k<x+w-6;k+=6) box(k,j,3,4,rand()<.4 ? glow : ink)
+  // Fill one scanline at a time for crisp edges even on shallow slopes.
+  function shape(color, ...points) {
+    const ys = points.filter((_, i) => i % 2)
+    const lower = Math.max(...ys)
+    for (let y = Math.min(...ys); y < lower; y++) {
+      const xs = []
+      for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+        const a = points[i + 1], b = points[j + 1]
+        if ((a > y) !== (b > y)) {
+          xs.push(Math.round(points[i] + (points[j] - points[i]) * (y - a) / (b - a)))
         }
-        x+=w
       }
+      xs.sort((a, b) => a - b)
+      for (let i = 0; i < xs.length; i += 2) rect(color, xs[i], y, xs[i + 1] - xs[i])
     }
-    // The tabs form the top of the window.
-    box(0,0,width,14,ink)
-    for (let i=0;i<4;i++) {
-      const x=5+i*55, fill=i===1 ? sky[0] : roof
-      box(x+2,3,49,11,fill)
-      box(x,5,53,9,fill)
-      box(x+5,7,4,4,i===1 ? glow : frost)
-      box(x+12,8,18+i*3,2,i===1 ? snow : frost)
-      for (let d=0;d<5;d++) {
-        box(x+43+d,6+d,1,1,frost)
-        box(x+47-d,6+d,1,1,frost)
-      }
-    }
-    box(230,6,1,7,snow)
-    box(227,9,7,1,snow)
-    box(0,124,width,20,ink)
-    box(0,124,width,2,snow)
-    box(0,126,width,3,frost)
-    // Cat and curled tail on the sill.
-    for (let i=0;i<42;i++) {
-      const r=Math.floor(11+Math.min(i*.36,10)-Math.max(0,i-33)**2*.08)
-      box(178-r,85+i,2*r+1,1,ink)
-    }
-    disc(177,79,18,ink)
-    for (let i=0;i<17;i++) {
-      box(159,52+i,2+i,1,ink)
-      box(194-i,52+i,2+i,1,ink)
-    }
-    for (let i=0;i<10;i++) box(161,57+i,1+i*.7,1,roof)
-    for (let i=0;i<47;i++) disc(194+i,122+Math.floor(Math.sin(i/11)*5),4,ink)
-    for (let i=0;i<15;i++) disc(240+Math.floor(6*Math.sin(i/5)),118-i,4,ink)
-    for (let i=0;i<12;i++) box(166-Math.floor(i/3),98+i,1,1,roof)
-    for (let i=0;i<3;i++) box(151,79+i*3,10,1,ink)
-    box(161,77,4,3,glow)
-    box(169,94,20,4,'#c6473c')
-    box(165,93,7,5,'#ef6a45')
-    box(165,98,5,11,'#c6473c')
-    box(165,104,5,2,glow)
-  }
-  const rand = random(230)
-  const flakes = Array.from({length:163},()=>[rand()*width,rand()*height,5+rand()*15])
-  function draw(t) {
-    view.drawImage(backdrop,0,0)
-    view.save()
-    view.beginPath()
-    view.rect(0,14,width,110)
-    view.clip()
-    view.fillStyle = '#fff4df'
-    for (const [x,y,speed] of flakes) {
-      const size = speed>18?2:1
-      view.fillRect(Math.floor((x+width+t*speed*.19+2*Math.sin(y+t))%width),
-        Math.floor((y+t*speed)%height),size,size)
-    }
-    view.restore()
   }
 
-  windowScene();
-  return { draw: draw, repaint: windowScene };
+  function line(color, x, y, endX, endY) {
+    const length = Math.max(Math.abs(endX - x), Math.abs(endY - y))
+    for (let i = 0; i <= length; i++) {
+      const t = i / (length || 1)
+      rect(color, x + (endX - x) * t, y + (endY - y) * t)
+    }
+  }
+
+  function disc(color, x, y, radius) {
+    for (let i = -radius; i <= radius; i++) {
+      const r = Math.floor(Math.sqrt(radius * radius - i * i))
+      rect(color, x - r, y + i, r * 2 + 1)
+    }
+  }
+
+  function repaint() {
+    const random = randomSource(seed)
+    const [deep, sky, shade, rock, rose, snow, light] = dark.matches
+      ? ['#210e18', '#35121b', '#572733', '#7f4850', '#b27375', '#edb2a2', '#ffddc1']
+      : ['#2c101a', '#461922', '#6e333e', '#99535d', '#c68484', '#f0b8a9', '#ffdfbf']
+    ink = back.getContext('2d')
+    rect(sky, 0, 0, width, height)
+    for (let y = 0; y < 110; y += 2) {
+      for (let x = y / 2 % 2; x < width; x += 2) {
+        if (random() < .03 + (y / 116) ** 3) rect(shade, x, y)
+      }
+    }
+
+    function pine(x, base, h, color = sky, ice = rose) {
+      const top = base - h
+      rect(color, x, top, 1, h)
+      for (let i = 2; i < h - 1; i++) {
+        const span = i * .17 + (i % 4) * .65
+        const left = Math.floor(span + random() - .65)
+        const right = Math.floor(span + random() - .65)
+        rect(color, x - left, top + i, left + right + 1)
+        if (i % 4 === 2 && left > 1) rect(ice, x - left, top + i, Math.ceil(left * .7))
+      }
+    }
+
+    function grain(top, bottom, count) {
+      for (let i = 0; i < count; i++) {
+        ink.globalAlpha = .12 + random() * .22
+        rect(random() < .5 ? light : shade, random() * width, top + random() * (bottom - top), random() < .12 ? 3 : 1)
+      }
+      ink.globalAlpha = 1
+    }
+
+    // Cache occluding scenery separately from the distant landscape.
+    function foreground() {
+      front ??= sheet()
+      ink = front.getContext('2d')
+      ink.clearRect(0, 0, width, height)
+    }
+
+    animate = paint({ deep, sky, shade, rock, rose, snow, light,
+      rect, shape, line, disc, pine, grain, random, foreground })
+  }
+
+  const random = randomSource(44)
+  const flakes = Array.from({ length: 92 }, () => ({
+    x: random() * width, y: random() * height, speed: 2 + random() * 8,
+    phase: random() * 6, opacity: .25 + random() * .68, size: random() < .13 ? 2 : 1
+  }))
+  function draw(time) {
+    view.drawImage(back, 0, 0)
+    ink = view
+    animate?.outside?.(time)
+    view.fillStyle = '#fff2df'
+    for (const f of flakes) {
+      const drift = Math.sin(time * .46 + f.phase) * 3 - time * f.speed * .27
+      const x = ((f.x + drift) % width + width) % width
+      view.globalAlpha = f.opacity
+      view.fillRect(Math.floor(x), Math.floor((f.y + time * f.speed) % height), f.size, f.size)
+    }
+    view.globalAlpha = 1
+    if (front) view.drawImage(front, 0, 0)
+    animate?.inside?.(time)
+  }
+  repaint()
+  return { draw, repaint, fps: 24 }
+}
+
+startPortfolio("https://k8i.xyz", function createScene(canvas, dark) {
+  return winter(canvas, dark, 217, ({
+    deep, sky, shade, rock, rose, snow, light, rect, shape, line, disc, grain, random, foreground
+  }) => {
+    // The far bank of rooftops falls away towards the river.
+    disc(snow, 83, 43, 12)
+    rect(sky, 63, 49, 25)
+    rect(sky, 90, 46, 15)
+    shape(shade, 0,57, 27,60, 55,69, 97,74, 148,65, 176,62, 225,53, 264,51, 264,144, 0,144)
+    for (let x = 0; x < 264; x += 6) {
+      const y = Math.round(77 - Math.abs(x - 86) * .13 + random() * 6)
+      rect(rock, x, y, 6, 30)
+      rect(rose, x, y, 6)
+      if (random() < .52) rect(snow, x + 1, y + 3)
+    }
+    rect(rock, 131, 55, 9, 29)
+    shape(rock, 129,56, 133,50, 135,33, 138,50, 142,56)
+    rect(rose, 132, 56, 8)
+    rect(snow, 133, 59, 1, 3)
+    rect(snow, 136, 59, 1, 3)
+    grain(71, 104, 380)
+
+    function house(x, y, w, h, wall, roof) {
+      const g = x + h
+      rect(wall, x, y + h, w, 64)
+      shape(wall, x,y+h, g,y, g+h,y+h)
+      shape(roof, g,y, x+w-h,y, x+w+1,y+h, g+h,y+h)
+      line(roof, x-1,y+h, g,y-1)
+      rect(sky, g+h, y+h, w-h*2+1, 2)
+      rect(rose, g+h, y+h-1, w-h*2)
+      rect(random() < .5 ? rose : light, g-1, y+h-3, 2, 3)
+      for (let i = 3; i < w-2; i += 6) {
+        for (let j = 4; j < 30; j += 9) {
+          rect(random() < .34 ? snow : shade, x+i, y+h+j, 2, 4)
+        }
+      }
+      rect(wall, x+w-h-5, y-5, 4, 8)
+      rect(roof, x+w-h-6, y-6, 6)
+    }
+    for (const [x,y,w,h] of [[-8,60,40,8],[33,72,32,7],[67,83,25,6],[92,77,33,7],
+      [124,79,24,6],[148,70,32,6],[176,66,43,9],[217,64,51,10]]) {
+      house(x,y,w,h,shade,rose)
+    }
+    for (const [x,y,w,h] of [[-11,73,55,15],[44,91,47,11],[90,103,35,9],
+      [124,94,47,11],[169,83,53,11],[221,79,49,12]]) {
+      house(x,y,w,h,sky,snow)
+    }
+    rect(sky, 31, 50, 1, 30)
+    line(sky, 22,55, 41,51)
+    for (let i = 0; i < 4; i++) line(sky, 24+i*5,52-i, 24+i*5,57-i)
+    shape(deep, 0,92, 27,120, 64,123, 83,144, 0,144)
+    line(light, 0,92, 27,119)
+    shape(deep, 264,103, 241,120, 235,139, 264,139)
+    foreground()
+    rect(deep, 0, 126, 264, 18)
+    rect(rock, 0, 126, 264, 2)
+    rect(shade, 0, 130, 264, 1)
+
+    // A seated cat in profile. Keep the tips of its ears and the bridge
+    // of its nose clear of the roofs. One edge picks up the moonlight.
+    shape(deep, 161,127, 163,121, 169,119, 168,106, 162,92, 161,80,
+      165,71, 155,67, 154,63, 151,61, 155,57, 155,50, 159,46,
+      157,33, 168,42, 174,42, 185,32, 184,52, 186,58, 182,69,
+      192,82, 201,99, 204,112, 202,124, 197,128)
+    shape(shade, 178,45, 182,38, 182,49)
+    line(rose, 157,34, 159,46)
+    line(rose, 159,46, 155,50)
+    line(rose, 151,61, 155,57)
+    line(rock, 155,63, 144,61)
+    line(rock, 156,64, 146,66)
+    rect(light, 159, 54, 3)
+    rect(snow, 159, 55)
+    line(rock, 165,71, 161,80)
+    line(rock, 161,80, 162,92)
+    line(shade, 162,92, 168,106)
+    line(shade, 177,120, 177,111)
+    line(shade, 177,111, 182,105)
+    shape(deep, 186,121, 214,121, 223,117, 225,112, 224,106, 220,104, 216,105,
+      214,103, 215,99, 220,97, 226,98, 231,103, 233,111, 231,119, 225,125, 215,129, 190,129)
+  })
 }, {
 "https://k8i.xyz": function createScene(canvas, dark) {
   const context = canvas.getContext("2d");
